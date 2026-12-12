@@ -78,6 +78,8 @@ def handle_version_7(args, data, pxo, out_f):
         )
         return 1
 
+    pxo_version = data["pxo_version"]
+
     out_f.write(b"#!RP6502\n")
     for layer_idx, layer in enumerate(data["layers"]):
         d = DataBuffer(args.bpp)
@@ -92,12 +94,46 @@ def handle_version_7(args, data, pxo, out_f):
         for _ in range(MAX_DEFAULT_PALETTE_NAME - len(default_palette)):
             d.add_data(0)
 
-        for idx, _ in enumerate(data["frames"]):
+        for idx, frame_data in enumerate(data["frames"]):
+            if pxo_version >= 8:
+                if m := re.match(
+                    r"Vector2i\((?P<width>\d+),\s*(?P<height>\d+)\)",
+                    frame_data["cels"][0]["image_size"],
+                ):
+                    image_width = int(m.group("width"))
+                    image_height = int(m.group("height"))
+                else:
+                    print(f"Bad size {frame_data['cels'][0]['image_size']!r}")
+                    return 1
+
+                if m := re.match(
+                    r"\((?P<x>\d+),\s*(?P<y>\d+)\)", frame_data["cels"][0]["offset"]
+                ):
+                    image_offset_x = int(m.group("x"))
+                    image_offset_y = int(m.group("y"))
+                else:
+                    print(f"Bad offset {frame_data['cels'][0]['offset']!r}")
+                    return 1
+
+            else:
+                image_width = width
+                image_height = height
+                image_offset_x = 0
+                image_offset_y = 0
+
             with pxo.open(
                 f"image_data/frames/{idx + 1}/indices_layer_{layer_idx + 1}"
             ) as f:
-                for y in range(height):
+                #print(f"{image_offset_x},{image_offset_y} {image_width},{image_height}")
+                for y in range(image_offset_y):
                     for x in range(width):
+                        d.add_pixel(0)
+
+                for y in range(image_height):
+                    for x in range(image_offset_x):
+                        d.add_pixel(0)
+
+                    for x in range(image_width):
                         b = int.from_bytes(f.read(1))
                         if b >= max_val:
                             print(
@@ -105,6 +141,13 @@ def handle_version_7(args, data, pxo, out_f):
                             )
                             return 1
                         d.add_pixel(b)
+
+                    for x in range(width - (image_width + image_offset_x)):
+                        d.add_pixel(0)
+
+                for y in range(height - (image_height + image_offset_y)):
+                    for x in range(width):
+                        d.add_pixel(0)
 
         if len(data["layers"]) == 1:
             write_section(out_f, args.name, d)
@@ -191,7 +234,7 @@ def main():
             data = json.load(f)
 
         pxo_version = data["pxo_version"]
-        if pxo_version in (6, 7):
+        if pxo_version in (6, 7, 8):
             return handle_version_7(args, data, pxo, out_f)
         print(f"Unknown PXO version {pxo_version}")
         return 1

@@ -1,5 +1,5 @@
 {
     "messages": {
-        "txt-1": "This is a sign"
+        "txt-1": ["This is a sign."]
     }
 }

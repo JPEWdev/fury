@@ -18,6 +18,8 @@ MESSAGE_ATTR = [
     2,
 ]
 
+MESSAGE_BOX_WIDTH = 34
+
 
 def write_section(f, name, data):
     f.write(b"#>")
@@ -243,7 +245,14 @@ def main():
                     if key not in config["messages"]:
                         print(f"No message defined for {key}")
                         return 1
-                    txt_data.add_data(config["messages"][key].encode("utf-8"))
+                    for lineno, line in enumerate(config["messages"][key]):
+                        txt_data.add_data(line.encode("utf-8"))
+                        if lineno != len(config["messages"][key]) - 1:
+                            pad = len(line) % MESSAGE_BOX_WIDTH
+                            if pad != 0:
+                                pad = MESSAGE_BOX_WIDTH - pad
+                                txt_data.add_data((" " * pad).encode("utf-8"))
+
             txt_data.add_header("B", max(messages) + 1)
         else:
             txt_data.add_header("B", 0)

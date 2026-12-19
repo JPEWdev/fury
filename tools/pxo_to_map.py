@@ -96,11 +96,17 @@ def main():
     parser.add_argument("configfile", type=Path, help="Input Config file (.json)")
     parser.add_argument("outfile", type=Path, help="Output map data file (.rp6502)")
     parser.add_argument("name", help="Map name")
+    parser.add_argument(
+        "--mob-config", type=Path, help="MOB config file (.json)", required=True
+    )
 
     args = parser.parse_args()
 
     with args.configfile.open("r") as f:
         config = json.load(f)
+
+    with args.mob_config.open("r") as f:
+        mob_config = json.load(f)
 
     with args.outfile.open("wb") as out_f, zipfile.ZipFile(args.datafile) as pxo:
         out_f.write(b"#!RP6502\n")
@@ -209,9 +215,16 @@ def main():
 
         with map_data.segment():
             for mob in config.get("mobs", []):
-                map_data.add_data(
-                    struct.pack("BBBB", mob["type"], mob["tile_x"], mob["tile_y"], 0)
-                )
+
+                for idx, m in enumerate(mob_config["mobs"], start=1):
+                    if mob["type"] == m["name"]:
+                        map_data.add_data(
+                            struct.pack("BBBB", idx, mob["tile_x"], mob["tile_y"], 0)
+                        )
+                        break
+                else:
+                    print(f"Unknown mob type {mob['type']!r}")
+                    return 1
 
         for frame_idx, frame in enumerate(data["frames"]):
             for cell_idx in tile_layers:

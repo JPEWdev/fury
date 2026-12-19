@@ -9,6 +9,7 @@
 #include "map.h"
 #include "sprites.h"
 #include "util.h"
+#include "mob-types.h"
 
 #define FLAG_TRIGGER_ARRIVED _BV(1)
 

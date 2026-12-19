@@ -53,7 +53,11 @@ function(mapdata target name in_data in_config)
 
     add_custom_command(
         OUTPUT "${out_file}"
-        DEPENDS "${data_file}" "${config_file}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/pxo_to_map.py"
+        DEPENDS
+            "${data_file}"
+            "${config_file}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/pxo_to_map.py"
+            "${CMAKE_SOURCE_DIR}/src/mobs.json"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${out_dir}"
         COMMAND "${PYTHON3}"
                 "${CMAKE_CURRENT_SOURCE_DIR}/tools/pxo_to_map.py"
@@ -61,6 +65,7 @@ function(mapdata target name in_data in_config)
                 "${config_file}"
                 "${out_file}"
                 "${name}"
+                --mob-config "${CMAKE_SOURCE_DIR}/src/mobs.json"
                 ${ARGN}
         VERBATIM
     )
@@ -97,6 +102,22 @@ endfunction()
 #    set(${SOURCE_LIST} "${${SOURCE_LIST}}" PARENT_SCOPE)
 #endfunction()
 
+
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mobs)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-types.h
+           ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-dispatch.c
+    DEPENDS ${CMAKE_SOURCE_DIR}/tools/mobs.py
+            ${CMAKE_SOURCE_DIR}/src/mobs.json
+    COMMAND "${PYTHON3}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/mobs.py"
+            --type-header ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-types.h
+            --handler-header ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-handlers.h
+            --code ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-dispatch.c
+            ${CMAKE_SOURCE_DIR}/src/mobs.json
+    VERBATIM
+)
+
 add_executable(${CMAKE_PROJECT_NAME}
     src/bcd.c
     src/char.c
@@ -107,8 +128,8 @@ add_executable(${CMAKE_PROJECT_NAME}
     src/keyboard.c
     src/main.c
     src/map.c
+    src/mob-simple-sprite.c
     src/mobs.c
-    src/mob-dispatch.c
     src/palette.c
     src/player.c
     src/ria.c
@@ -117,6 +138,7 @@ add_executable(${CMAKE_PROJECT_NAME}
     src/tile.c
     src/util.c
     src/xram.c
+    ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-dispatch.c
 )
 if (DEBUG_MODE)
     target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE DEBUG=1)
@@ -128,6 +150,10 @@ target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -Wall -Werror -fnonreentrant)
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
     LINK_FLAGS "-Wl,-Map,${CMAKE_PROJECT_NAME}.map -Wl,--save-temps"
+)
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_BINARY_DIR}/mobs
+    src
 )
 
 add_subdirectory(images)

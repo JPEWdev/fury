@@ -18,7 +18,9 @@ uint8_t player_get_full_health(void);
 void player_damage(uint8_t damage);
 void player_heal(uint8_t heal);
 void player_get_inspect(int16_t* map_x, int16_t* map_y);
-int16_t player_get_map_x();
-int16_t player_get_map_y();
+int16_t player_get_map_x(void);
+int16_t player_get_center_map_x(void);
+int16_t player_get_map_y(void);
+int16_t player_get_center_map_y(void);
 
 #endif

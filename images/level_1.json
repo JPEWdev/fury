@@ -6,12 +6,57 @@
         {
             "type": "skeleton",
             "tile_x": 2,
+            "tile_y": 1
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
             "tile_y": 2
         },
         {
             "type": "skeleton",
-            "tile_x": 10,
+            "tile_x": 2,
+            "tile_y": 3
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 4
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 5
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 6
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 7
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 8
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 9
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
             "tile_y": 10
+        },
+        {
+            "type": "skeleton",
+            "tile_x": 2,
+            "tile_y": 11
         }
     ]
 }

@@ -144,6 +144,24 @@ def main():
                 }}
             }}
 
+            void mob_on_process(enum mob_type type, mob_handle_t h, map_handle_t map) {{
+                switch(type) {{
+                    case MOB_UNUSED:
+                        break;
+            """))
+
+        for idx, mob in enumerate(config["mobs"], start=1):
+            fn = f"mob_{mob['name']}_on_process"
+            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
+            code_f.write(f"            {fn}(h, map);\n")
+            code_f.write(f"            break;\n")
+
+            handler_header_f.write(f"void {fn}(mob_handle_t h, map_handle_t map);\n")
+
+        code_f.write(textwrap.dedent(f"""\
+                }}
+            }}
+
             void mob_types_init(void) {{
             """))
 

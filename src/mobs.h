@@ -46,6 +46,7 @@ void mob_on_arrived(enum mob_type type, mob_handle_t h, map_handle_t map);
 bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
                    struct mob_create_args const* args);
 void mob_on_destroy(enum mob_type type, mob_handle_t h);
+void mob_on_process(enum mob_type type, mob_handle_t h, map_handle_t map);
 
 #endif
 

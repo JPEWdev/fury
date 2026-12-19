@@ -118,3 +118,5 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
 }
 
 void mob_skeleton_on_destroy(mob_handle_t h) {}
+
+void mob_skeleton_on_process(mob_handle_t h, map_handle_t map) {}

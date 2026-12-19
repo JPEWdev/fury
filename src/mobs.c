@@ -107,6 +107,17 @@ void mobs_update(map_handle_t map) {
             set_map_bb(h);
         }
     }
+
+    {
+        static uint8_t next_mob = 0;
+
+        mob_on_process(mob_type[next_mob], next_mob, map);
+
+        next_mob++;
+        if (next_mob >= NUM_MOBS) {
+            next_mob = 0;
+        }
+    }
 }
 
 mob_handle_t mob_create(enum mob_type type, map_handle_t map,

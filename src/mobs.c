@@ -31,6 +31,8 @@ void mobs_init(void) {
         mob_type[i] = MOB_UNUSED;
         mob_sprite[i] = SPRITE_HANDLE_INV;
     }
+
+    mob_types_init();
 }
 
 void mobs_update(map_handle_t map) {

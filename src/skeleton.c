@@ -11,6 +11,8 @@
 
 static const char* const image_name = "ROM:skeleton";
 
+void mob_skeleton_init(void) {}
+
 bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map, uint8_t tile_x,
                             uint8_t tile_y) {
     if (!mob_simple_sprite_create(h, image_name, 20)) {

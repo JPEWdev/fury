@@ -140,7 +140,18 @@ def main():
 
             handler_header_f.write(f"void {fn}(mob_handle_t h);\n")
 
-        code_f.write("    }\n")
+        code_f.write(textwrap.dedent(f"""\
+                }}
+            }}
+
+            void mob_types_init(void) {{
+            """))
+
+        for idx, mob in enumerate(config["mobs"], start=1):
+            fn = f"mob_{mob['name']}_init"
+            code_f.write(f"    {fn}();\n")
+            handler_header_f.write(f"void {fn}(void);\n")
+
         code_f.write("}\n")
 
         handler_header_f.write("#endif\n")

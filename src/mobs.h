@@ -32,6 +32,7 @@ int16_t mob_get_map_x(mob_handle_t h);
 int16_t mob_get_map_y(mob_handle_t h);
 
 // Handlers. Do not call directly
+void mob_types_init(void);
 void mob_on_arrived(enum mob_type type, mob_handle_t h, map_handle_t map);
 bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
                    uint8_t tile_x, uint8_t tile_y);

@@ -14,6 +14,13 @@
 
 static const char* const image_name = "ROM:skeleton";
 
+static const struct bb8 skeleton_bb = {
+    .north = 2,
+    .west = 2,
+    .south = 14,
+    .east = 14,
+};
+
 void mob_skeleton_init(void) {}
 
 bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map,
@@ -29,6 +36,8 @@ bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map,
         mob_set_target(h, x, y);
         mob_set_speed(h, 1, 3);
     }
+
+    mob_set_bb(h, &skeleton_bb);
 
     return true;
 
@@ -116,3 +125,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
 void mob_skeleton_on_destroy(mob_handle_t h) {}
 
 void mob_skeleton_on_process(mob_handle_t h, map_handle_t map) {}
+
+void mob_skeleton_on_player_collision(mob_handle_t h) {
+    player_damage_from(1, mob_get_map_x(h), mob_get_map_y(h));
+}

@@ -8,6 +8,7 @@
 
 #include "map.h"
 #include "mob-types.h"
+#include "player.h"
 #include "sprites.h"
 #include "util.h"
 
@@ -46,6 +47,7 @@ void mobs_init(void) {
 }
 
 void mobs_update(map_handle_t map) {
+    bool do_player_collision = true;
     for (uint8_t h = 0; h < NUM_MOBS; h++) {
         if (mob_type[h] == MOB_UNUSED) {
             continue;
@@ -104,6 +106,13 @@ void mobs_update(map_handle_t map) {
 
         if (mob_flags[h] & FLAG_HAS_BB) {
             set_map_bb(h);
+            // Check for collisions. Only one MOB is allowed to collide with
+            // the player on any given frame
+            if (do_player_collision &&
+                bb16_intersect(player_get_map_bb(), &mob_map_bb[h])) {
+                mob_on_player_collision(mob_type[h], h);
+                do_player_collision = false;
+            }
         }
     }
 

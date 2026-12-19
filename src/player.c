@@ -17,6 +17,9 @@
 #define PLAYER_WEAPON_ANIMATION_SPEED (15)
 #define PLAYER_SPRITE_DIM_POW2 POW2_16
 #define PLAYER_SPRITE_DIM (1 << PLAYER_SPRITE_DIM_POW2)
+#define PLAYER_DAMAGE_COUNTER_INIT (60)
+#define PLAYER_DAMAGE_PUSH_SPEED (1)
+#define PLAYER_DAMAGE_PUSH_FRAMES (30)
 
 static image_handle_t player_image[DIRECTION_COUNT];
 static image_handle_t player_attack_image[DIRECTION_COUNT];
@@ -35,6 +38,10 @@ static bool player_attacking = false;
 static uint8_t player_health = 3;
 static uint8_t player_full_health = 6;
 static uint8_t player_heal_remaining = 0;
+static struct bb16 player_map_bb;
+static uint8_t player_damage_counter = 0;
+static enum direction player_push_dir;
+static uint8_t player_push_counter = 0;
 
 static const int8_t sword_offset_x[DIRECTION_COUNT] = {
     [NORTH] = 0,
@@ -65,6 +72,13 @@ static const int8_t inspect_offset_y[DIRECTION_COUNT] = {
 
 static const struct bb8 player_move_bb = {
     .north = PLAYER_SPRITE_DIM - 7,  // 6 pixels from bottom of sprite
+    .south = PLAYER_SPRITE_DIM - 1,  // bottom of sprite
+    .west = 3,                       // 3 pixels from the left of sprite
+    .east = PLAYER_SPRITE_DIM - 4,   // 3 pixels from the right of sprite
+};
+
+static const struct bb8 player_collision_bb = {
+    .north = 3,                      // 3 pixels from top of sprite
     .south = PLAYER_SPRITE_DIM - 1,  // bottom of sprite
     .west = 3,                       // 3 pixels from the left of sprite
     .east = PLAYER_SPRITE_DIM - 4,   // 3 pixels from the right of sprite
@@ -169,6 +183,27 @@ void player_update(map_handle_t map) {
         }
     }
 
+    if (player_push_counter) {
+        switch (player_push_dir) {
+            case NORTH:
+                new_y -= PLAYER_DAMAGE_PUSH_SPEED;
+                break;
+
+            case SOUTH:
+                new_y += PLAYER_DAMAGE_PUSH_SPEED;
+                break;
+
+            case EAST:
+                new_x += PLAYER_DAMAGE_PUSH_SPEED;
+                break;
+
+            case WEST:
+                new_x -= PLAYER_DAMAGE_PUSH_SPEED;
+                break;
+        }
+        player_push_counter--;
+    }
+
     struct bb16 old_bb =
         bb_add_offset(&player_move_bb, player_map_x, player_map_y);
     struct bb16 new_bb = bb_add_offset(&player_move_bb, new_x, new_y);
@@ -247,20 +282,32 @@ void player_update(map_handle_t map) {
                          true);
     }
 
-    sprite_set_position(player_sprite, map_x_to_screen_x(map, player_map_x),
-                        map_y_to_screen_y(map, player_map_y));
-    if (attacking) {
-        sprite_set_position(weapon_sprite,
-                            map_x_to_screen_x(map, player_map_x) +
-                                sword_offset_x[player_facing],
-                            map_y_to_screen_y(map, player_map_y) +
-                                sword_offset_y[player_facing]);
-    } else {
+    if ((player_damage_counter & 3) == 1) {
+        sprite_hide(player_sprite);
         sprite_hide(weapon_sprite);
+    } else {
+        sprite_set_position(player_sprite, map_x_to_screen_x(map, player_map_x),
+                            map_y_to_screen_y(map, player_map_y));
+        if (attacking) {
+            sprite_set_position(weapon_sprite,
+                                map_x_to_screen_x(map, player_map_x) +
+                                    sword_offset_x[player_facing],
+                                map_y_to_screen_y(map, player_map_y) +
+                                    sword_offset_y[player_facing]);
+        } else {
+            sprite_hide(weapon_sprite);
+        }
+    }
+
+    if (player_damage_counter) {
+        player_damage_counter--;
     }
 
     player_tile_x = map_x_to_tile_x(map, player_get_center_map_x());
     player_tile_y = map_y_to_tile_y(map, player_get_center_map_y());
+
+    player_map_bb =
+        bb_add_offset(&player_collision_bb, player_map_x, player_map_y);
 
     map_center(map, player_map_x + PLAYER_SPRITE_DIM / 2,
                player_map_y + PLAYER_SPRITE_DIM / 2);
@@ -275,11 +322,29 @@ uint8_t player_get_health(void) { return player_health; }
 
 uint8_t player_get_full_health(void) { return player_full_health; }
 
-void player_damage(uint8_t damage) {
-    if (damage > player_health) {
-        player_health = 0;
-    } else {
-        player_health -= damage;
+bool player_damage(uint8_t damage) {
+    if (player_damage_counter == 0) {
+        if (damage > player_health) {
+            player_health = 0;
+        } else {
+            player_health -= damage;
+        }
+        player_damage_counter = PLAYER_DAMAGE_COUNTER_INIT;
+        return true;
+    }
+    return false;
+}
+
+void player_push(enum direction direction, uint8_t frames) {
+    player_push_dir = direction;
+    player_push_counter = frames;
+}
+
+void player_damage_from(uint8_t damage, uint16_t map_x, uint16_t map_y) {
+    if (player_damage(damage)) {
+        player_push(dir_from(map_x, map_y, player_get_center_map_x(),
+                             player_get_center_map_y()),
+                    PLAYER_DAMAGE_PUSH_FRAMES);
     }
 }
 
@@ -291,6 +356,7 @@ void player_get_inspect(int16_t* map_x, int16_t* map_y) {
 }
 
 int16_t player_get_map_x(void) { return player_map_x; }
+
 int16_t player_get_center_map_x(void) {
     return player_get_map_x() + PLAYER_SPRITE_DIM / 2;
 }
@@ -304,3 +370,4 @@ uint8_t player_get_tile_x(void) { return player_tile_x; }
 
 uint8_t player_get_tile_y(void) { return player_tile_y; }
 
+struct bb16 const* player_get_map_bb(void) { return &player_map_bb; }

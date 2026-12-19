@@ -162,6 +162,24 @@ def main():
                 }}
             }}
 
+            void mob_on_player_collision(enum mob_type type, mob_handle_t h) {{
+                switch(type) {{
+                    case MOB_UNUSED:
+                        break;
+            """))
+
+        for idx, mob in enumerate(config["mobs"], start=1):
+            fn = f"mob_{mob['name']}_on_player_collision"
+            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
+            code_f.write(f"            {fn}(h);\n")
+            code_f.write(f"            break;\n")
+
+            handler_header_f.write(f"void {fn}(mob_handle_t h);\n")
+
+        code_f.write(textwrap.dedent(f"""\
+                }}
+            }}
+
             void mob_types_init(void) {{
             """))
 

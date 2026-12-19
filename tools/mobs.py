@@ -10,6 +10,54 @@ import textwrap
 import re
 from pathlib import Path
 
+HANDLERS = {
+    "on_create": {
+        "args": [
+            ("map_handle_t", "map"),
+            ("struct mob_create_args const*", "args"),
+        ],
+        "ret": ("bool", "false"),
+    },
+    "on_arrived": {
+        "args": [("map_handle_t", "map")],
+    },
+    "on_destroy": {},
+    "on_player_collision": {},
+    "on_process": {
+        "args": [("map_handle_t", "map")],
+    },
+}
+
+
+def write_handler(config, header_f, code_f, name, args=(), ret=("void", "")):
+    handler_args = ["mob_handle_t h"]
+    invoke_args = ["h"]
+    for typ, n in args:
+        handler_args.append(f"{typ} {n}")
+        invoke_args.append(n)
+
+    return_type, unused_ret = ret
+
+    code_f.write(textwrap.dedent(f"""\
+        {return_type} mob_{name}(enum mob_type type, {', '.join(handler_args)}) {{
+            switch (type) {{
+                case MOB_UNUSED:
+                    return {unused_ret};
+        """))
+
+    for idx, mob in enumerate(config["mobs"], start=1):
+        fn = f"mob_{mob['name']}_{name}"
+        code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
+        code_f.write(f"            return {fn}({', '.join(invoke_args)});\n")
+
+        header_f.write(f"{return_type} {fn}({', '.join(handler_args)});\n")
+
+    code_f.write(textwrap.dedent(f"""\
+            }}
+        }}
+
+        """))
+
 
 def main():
     parser = argparse.ArgumentParser(description="Generate MOB data")
@@ -85,101 +133,13 @@ def main():
             #include "mobs.h"
             #include "{args.type_header.name}"
             #include "{args.handler_header.name}"
+
             """))
 
-        code_f.write(textwrap.dedent(f"""\
-            void mob_on_arrived(enum mob_type type, mob_handle_t h, map_handle_t map) {{
-                switch (type) {{
-                    case MOB_UNUSED:
-                        break;
-            """))
-
-        for idx, mob in enumerate(config["mobs"], start=1):
-            fn = f"mob_{mob['name']}_on_arrived"
-            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            {fn}(h, map);\n")
-            code_f.write(f"            break;\n")
-
-            handler_header_f.write(f"void {fn}(mob_handle_t h, map_handle_t map);\n")
+        for name, a in HANDLERS.items():
+            write_handler(config, handler_header_f, code_f, name, **a)
 
         code_f.write(textwrap.dedent(f"""\
-                }}
-            }}
-
-            bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
-                               struct mob_create_args const* args) {{
-                switch(type) {{
-                    case MOB_UNUSED:
-                        return false;
-            """))
-
-        for idx, mob in enumerate(config["mobs"], start=1):
-            fn = f"mob_{mob['name']}_on_create"
-            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            return {fn}(h, map, args);\n")
-
-            handler_header_f.write(
-                f"bool {fn}(mob_handle_t h, map_handle_t map, struct mob_create_args const* args);\n"
-            )
-
-        code_f.write(textwrap.dedent(f"""\
-                }}
-            }}
-
-            void mob_on_destroy(enum mob_type type, mob_handle_t h) {{
-                switch(type) {{
-                    case MOB_UNUSED:
-                        break;
-            """))
-
-        for idx, mob in enumerate(config["mobs"], start=1):
-            fn = f"mob_{mob['name']}_on_destroy"
-            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            {fn}(h);\n")
-            code_f.write(f"            break;\n")
-
-            handler_header_f.write(f"void {fn}(mob_handle_t h);\n")
-
-        code_f.write(textwrap.dedent(f"""\
-                }}
-            }}
-
-            void mob_on_process(enum mob_type type, mob_handle_t h, map_handle_t map) {{
-                switch(type) {{
-                    case MOB_UNUSED:
-                        break;
-            """))
-
-        for idx, mob in enumerate(config["mobs"], start=1):
-            fn = f"mob_{mob['name']}_on_process"
-            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            {fn}(h, map);\n")
-            code_f.write(f"            break;\n")
-
-            handler_header_f.write(f"void {fn}(mob_handle_t h, map_handle_t map);\n")
-
-        code_f.write(textwrap.dedent(f"""\
-                }}
-            }}
-
-            void mob_on_player_collision(enum mob_type type, mob_handle_t h) {{
-                switch(type) {{
-                    case MOB_UNUSED:
-                        break;
-            """))
-
-        for idx, mob in enumerate(config["mobs"], start=1):
-            fn = f"mob_{mob['name']}_on_player_collision"
-            code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            {fn}(h);\n")
-            code_f.write(f"            break;\n")
-
-            handler_header_f.write(f"void {fn}(mob_handle_t h);\n")
-
-        code_f.write(textwrap.dedent(f"""\
-                }}
-            }}
-
             void mob_types_init(void) {{
             """))
 

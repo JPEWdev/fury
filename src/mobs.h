@@ -38,6 +38,8 @@ void mob_set_target(mob_handle_t h, int16_t map_x, int16_t map_y);
 map_handle_t mob_get_map_handle(mob_handle_t h);
 int16_t mob_get_map_x(mob_handle_t h);
 int16_t mob_get_map_y(mob_handle_t h);
+uint8_t mob_get_map_tile_x(mob_handle_t h);
+uint8_t mob_get_map_tile_y(mob_handle_t h);
 void mob_set_bb(mob_handle_t h, struct bb8 const* bb);
 void mob_clear_bb(mob_handle_t h);
 bool mob_has_arrived(mob_handle_t h);

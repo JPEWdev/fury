@@ -51,11 +51,13 @@ fail:
 }
 
 void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
+    uint8_t const tile_x = mob_get_map_tile_x(h);
+    uint8_t const tile_y = mob_get_map_tile_y(h);
+
     if (mob_simple_health_get_health(h) == 0) {
-        map_handle_t map = mob_get_map_handle(h);
         struct mob_create_args const args = {
-            .tile_x = map_x_to_tile_x(map, mob_get_map_x(h)),
-            .tile_y = map_y_to_tile_y(map, mob_get_map_y(h)),
+            .tile_x = tile_x,
+            .tile_y = tile_y,
         };
 
         mob_destroy(h);
@@ -71,8 +73,6 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
         }
         return;
     }
-    uint8_t const tile_x = map_x_to_tile_x(map, mob_get_map_x(h));
-    uint8_t const tile_y = map_y_to_tile_y(map, mob_get_map_y(h));
 
     uint8_t const player_tile_x = player_get_tile_x();
     uint8_t const player_tile_y = player_get_tile_y();

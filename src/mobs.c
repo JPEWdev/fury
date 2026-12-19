@@ -24,6 +24,8 @@ static int16_t mob_map_x[NUM_MOBS];
 static int16_t mob_map_y[NUM_MOBS];
 static int16_t mob_map_target_x[NUM_MOBS];
 static int16_t mob_map_target_y[NUM_MOBS];
+static uint8_t mob_map_tile_x[NUM_MOBS];
+static uint8_t mob_map_tile_y[NUM_MOBS];
 static uint8_t mob_flags[NUM_MOBS];
 static uint8_t mob_speed_pixels[NUM_MOBS];
 static uint8_t mob_speed_frames[NUM_MOBS];
@@ -117,6 +119,8 @@ void mobs_update(map_handle_t map) {
                 mob_map_x[h] = new_map_x;
                 mob_map_y[h] = new_map_y;
             }
+            mob_map_tile_x[h] = map_x_to_tile_x(map, mob_map_x[h]);
+            mob_map_tile_y[h] = map_y_to_tile_y(map, mob_map_y[h]);
         }
 
         if (mob_has_arrived(h)) {
@@ -189,6 +193,12 @@ mob_handle_t mob_create(enum mob_type type, map_handle_t map,
             mob_sprite_offset_x[i] = 0;
             mob_sprite_offset_y[i] = 0;
             mob_flash_timer[i] = 0;
+            mob_map_x[i] = map_tile_x_center(map, args->tile_x);
+            mob_map_y[i] = map_tile_y_center(map, args->tile_y);
+            mob_map_tile_x[i] = args->tile_x;
+            mob_map_tile_y[i] = args->tile_y;
+            mob_map_target_x[i] = mob_map_x[i];
+            mob_map_target_y[i] = mob_map_y[i];
             if (!mob_on_create(type, i, map, args)) {
                 mob_destroy(i);
                 return MOB_HANDLE_INV;
@@ -231,6 +241,8 @@ void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,
 void mob_set_position(mob_handle_t h, int16_t map_x, int16_t map_y) {
     mob_map_x[h] = map_x;
     mob_map_y[h] = map_y;
+    mob_map_tile_x[h] = map_x_to_tile_x(mob_get_map_handle(h), map_x);
+    mob_map_tile_y[h] = map_y_to_tile_y(mob_get_map_handle(h), map_y);
 }
 
 void mob_set_speed(mob_handle_t h, uint8_t pixels, uint8_t frames) {
@@ -253,6 +265,10 @@ map_handle_t mob_get_map_handle(mob_handle_t h) { return mob_map[h]; }
 int16_t mob_get_map_x(mob_handle_t h) { return mob_map_x[h]; }
 
 int16_t mob_get_map_y(mob_handle_t h) { return mob_map_y[h]; }
+
+uint8_t mob_get_map_tile_x(mob_handle_t h) { return mob_map_tile_x[h]; }
+
+uint8_t mob_get_map_tile_y(mob_handle_t h) { return mob_map_tile_y[h]; }
 
 void mob_set_bb(mob_handle_t h, struct bb8 const* bb) {
     mob_bb[h] = *bb;

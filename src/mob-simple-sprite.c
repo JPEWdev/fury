@@ -8,6 +8,8 @@
 #include "mobs.h"
 #include "sprites.h"
 
+#define SPRITE_LAYER (0)
+
 bool mob_simple_sprite_create(mob_handle_t h, char const* image_name,
                               uint16_t animation_speed) {
     image_handle_t image_handle = -1;
@@ -20,7 +22,7 @@ bool mob_simple_sprite_create(mob_handle_t h, char const* image_name,
         goto done;
     }
 
-    sprite_handle = sprite_create(1);
+    sprite_handle = sprite_create(SPRITE_LAYER);
     if (sprite_handle == SPRITE_HANDLE_INV) {
         result = false;
         goto done;

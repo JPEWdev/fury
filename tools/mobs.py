@@ -13,20 +13,15 @@ from pathlib import Path
 HANDLERS = {
     "on_create": {
         "args": [
-            ("map_handle_t", "map"),
             ("struct mob_create_args const*", "args"),
         ],
         "ret": ("bool", "false"),
     },
-    "on_arrived": {
-        "args": [("map_handle_t", "map")],
-    },
+    "on_arrived": {},
     "on_destroy": {},
     "on_player_collision": {},
     "on_weapon_collision": {},
-    "on_process": {
-        "args": [("map_handle_t", "map")],
-    },
+    "on_process": {},
 }
 
 

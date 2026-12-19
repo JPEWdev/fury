@@ -24,7 +24,7 @@ struct mob_create_args {
 #define NUM_MOBS (16)
 
 void mobs_init(void);
-void mobs_update(map_handle_t map);
+void mobs_update(void);
 
 mob_handle_t mob_create(enum mob_type type, map_handle_t map,
                         struct mob_create_args const* args);
@@ -46,11 +46,11 @@ bool mob_has_arrived(mob_handle_t h);
 
 // Handlers. Do not call directly
 void mob_types_init(void);
-void mob_on_arrived(enum mob_type type, mob_handle_t h, map_handle_t map);
-bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
+void mob_on_arrived(enum mob_type type, mob_handle_t h);
+bool mob_on_create(enum mob_type type, mob_handle_t h,
                    struct mob_create_args const* args);
 void mob_on_destroy(enum mob_type type, mob_handle_t h);
-void mob_on_process(enum mob_type type, mob_handle_t h, map_handle_t map);
+void mob_on_process(enum mob_type type, mob_handle_t h);
 void mob_on_player_collision(enum mob_type type, mob_handle_t h);
 void mob_on_weapon_collision(enum mob_type type, mob_handle_t h);
 void mob_flash(mob_handle_t h, uint8_t frames);

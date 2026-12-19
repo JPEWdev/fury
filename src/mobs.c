@@ -51,8 +51,9 @@ void mobs_init(void) {
     mob_types_init();
 }
 
-void mobs_update(map_handle_t map) {
+void mobs_update(void) {
     for (uint8_t h = 0; h < NUM_MOBS; h++) {
+        map_handle_t const map = mob_get_map_handle(h);
         if (mob_type[h] == MOB_UNUSED) {
             continue;
         }
@@ -155,7 +156,7 @@ void mobs_update(map_handle_t map) {
         if (mob_type[h] != MOB_UNUSED && mob_has_arrived(h) &&
             (mob_flags[h] & FLAG_TRIGGER_ARRIVED)) {
             mob_flags[h] &= ~FLAG_TRIGGER_ARRIVED;
-            mob_on_arrived(mob_type[h], h, map);
+            mob_on_arrived(mob_type[h], h);
         }
 
         if (do_player_collision && mob_type[h] != MOB_UNUSED &&
@@ -174,7 +175,7 @@ void mobs_update(map_handle_t map) {
     {
         static uint8_t next_mob = 0;
 
-        mob_on_process(mob_type[next_mob], next_mob, map);
+        mob_on_process(mob_type[next_mob], next_mob);
 
         next_mob++;
         if (next_mob >= NUM_MOBS) {
@@ -199,7 +200,7 @@ mob_handle_t mob_create(enum mob_type type, map_handle_t map,
             mob_map_tile_y[i] = args->tile_y;
             mob_map_target_x[i] = mob_map_x[i];
             mob_map_target_y[i] = mob_map_y[i];
-            if (!mob_on_create(type, i, map, args)) {
+            if (!mob_on_create(type, i, args)) {
                 mob_destroy(i);
                 return MOB_HANDLE_INV;
             }

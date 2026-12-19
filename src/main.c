@@ -221,7 +221,7 @@ int main(void) {
         update_sprites();
         map_update();
         gamepad_update();
-        mobs_update(map);
+        mobs_update();
         player_update(map);
         for (uint8_t i = 0; i < PLAYER_MAX_HEALTH / 2; i++) {
             if (player_get_health() >= (i + 1) * 2) {

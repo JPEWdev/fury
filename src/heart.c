@@ -17,8 +17,7 @@ static const struct bb8 heart_bb = {
 
 void mob_heart_init(void) {}
 
-bool mob_heart_on_create(mob_handle_t h, map_handle_t map,
-                         struct mob_create_args const* args) {
+bool mob_heart_on_create(mob_handle_t h, struct mob_create_args const* args) {
     if (!mob_simple_sprite_create(h, image_name, 40)) {
         return false;
     }
@@ -29,9 +28,9 @@ bool mob_heart_on_create(mob_handle_t h, map_handle_t map,
 
 void mob_heart_on_destroy(mob_handle_t h) {}
 
-void mob_heart_on_arrived(mob_handle_t h, map_handle_t map) {}
+void mob_heart_on_arrived(mob_handle_t h) {}
 
-void mob_heart_on_process(mob_handle_t h, map_handle_t map) {}
+void mob_heart_on_process(mob_handle_t h) {}
 
 void mob_heart_on_player_collision(mob_handle_t h) {
     player_heal(2);

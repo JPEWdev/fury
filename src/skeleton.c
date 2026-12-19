@@ -26,7 +26,7 @@ static const struct bb8 skeleton_bb = {
 
 void mob_skeleton_init(void) {}
 
-bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map,
+bool mob_skeleton_on_create(mob_handle_t h,
                             struct mob_create_args const* args) {
     mob_simple_health_create(h, SKELETON_HEALTH);
 
@@ -35,6 +35,7 @@ bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map,
     }
 
     {
+        map_handle_t const map = mob_get_map_handle(h);
         int16_t x = map_tile_x_center(map, args->tile_x);
         int16_t y = map_tile_y_center(map, args->tile_y);
         mob_set_position(h, x, y);
@@ -50,7 +51,8 @@ fail:
     return false;
 }
 
-void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
+void mob_skeleton_on_arrived(mob_handle_t h) {
+    map_handle_t const map = mob_get_map_handle(h);
     uint8_t const tile_x = mob_get_map_tile_x(h);
     uint8_t const tile_y = mob_get_map_tile_y(h);
 
@@ -149,7 +151,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
 
 void mob_skeleton_on_destroy(mob_handle_t h) {}
 
-void mob_skeleton_on_process(mob_handle_t h, map_handle_t map) {}
+void mob_skeleton_on_process(mob_handle_t h) {}
 
 void mob_skeleton_on_player_collision(mob_handle_t h) {
     player_damage_from(1, mob_get_map_x(h), mob_get_map_y(h));

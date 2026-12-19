@@ -50,6 +50,9 @@ void mob_on_destroy(enum mob_type type, mob_handle_t h);
 void mob_on_process(enum mob_type type, mob_handle_t h, map_handle_t map);
 void mob_on_player_collision(enum mob_type type, mob_handle_t h);
 void mob_on_weapon_collision(enum mob_type type, mob_handle_t h);
+void mob_flash(mob_handle_t h, uint8_t frames);
+void mob_push(mob_handle_t h, enum direction direction, uint8_t distance,
+              uint8_t speed);
 
 #endif
 

@@ -424,3 +424,6 @@ bool player_weapon_collision(struct bb16 const* map_bb) {
 }
 
 void player_stop_attack(void) { player_flags |= FLAG_STOP_ATTACK; }
+
+enum direction player_get_facing(void) { return player_facing; }
+

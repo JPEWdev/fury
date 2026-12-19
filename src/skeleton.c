@@ -8,9 +8,12 @@
 #include "map.h"
 #include "mob-handlers.h"
 #include "mob-move.h"
+#include "mob-simple-health.h"
 #include "mob-simple-sprite.h"
 #include "player.h"
 #include "sprites.h"
+
+#define SKELETON_HEALTH (3)
 
 static const char* const image_name = "ROM:skeleton";
 
@@ -25,6 +28,8 @@ void mob_skeleton_init(void) {}
 
 bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map,
                             struct mob_create_args const* args) {
+    mob_simple_health_create(h, SKELETON_HEALTH);
+
     if (!mob_simple_sprite_create(h, image_name, 20)) {
         goto fail;
     }
@@ -46,6 +51,10 @@ fail:
 }
 
 void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
+    if (mob_simple_health_get_health(h) == 0) {
+        mob_destroy(h);
+        return;
+    }
     uint8_t const tile_x = map_x_to_tile_x(map, mob_get_map_x(h));
     uint8_t const tile_y = map_y_to_tile_y(map, mob_get_map_y(h));
 
@@ -131,6 +140,7 @@ void mob_skeleton_on_player_collision(mob_handle_t h) {
 }
 
 void mob_skeleton_on_weapon_collision(mob_handle_t h) {
-    mob_destroy(h);
+    mob_simple_health_damage(h, 1);
+    mob_push(h, player_get_facing(), 30, 2);
     player_stop_attack();
 }

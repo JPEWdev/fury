@@ -31,5 +31,6 @@ uint8_t player_get_tile_y(void);
 struct bb16 const* player_get_map_bb(void);
 bool player_weapon_collision(struct bb16 const* map_bb);
 void player_stop_attack(void);
+enum direction player_get_facing(void);
 
 #endif

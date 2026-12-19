@@ -14,6 +14,7 @@
 
 #define FLAG_HAS_BB _BV(0)
 #define FLAG_TRIGGER_ARRIVED _BV(1)
+#define FLAG_PUSH _BV(2)
 
 static uint8_t mob_type[NUM_MOBS];
 static sprite_handle_t mob_sprite[NUM_MOBS];
@@ -30,6 +31,8 @@ static uint8_t mob_frame_count[NUM_MOBS];
 static map_handle_t mob_map[NUM_MOBS];
 static struct bb8 mob_bb[NUM_MOBS];
 static struct bb16 mob_map_bb[NUM_MOBS];
+static uint8_t mob_flash_timer[NUM_MOBS];
+static uint8_t mob_push_speed[NUM_MOBS];
 
 static void set_map_bb(mob_handle_t h) {
     mob_map_bb[h] =
@@ -51,50 +54,89 @@ void mobs_update(map_handle_t map) {
         if (mob_type[h] == MOB_UNUSED) {
             continue;
         }
-        if (mob_speed_pixels[h]) {
+        uint8_t speed_pixels;
+        uint8_t speed_frames;
+        if (mob_flags[h] & FLAG_PUSH) {
+            speed_pixels = mob_push_speed[h];
+            speed_frames = 0;
+        } else {
+            speed_pixels = mob_speed_pixels[h];
+            speed_frames = mob_speed_frames[h];
+        }
+
+        int16_t new_map_x = mob_map_x[h];
+        int16_t new_map_y = mob_map_y[h];
+
+        if (speed_pixels) {
             mob_frame_count[h]++;
-            if (mob_frame_count[h] >= mob_speed_frames[h]) {
+            if (mob_frame_count[h] >= speed_frames) {
                 mob_frame_count[h] = 0;
 
-                if (mob_map_x[h] < mob_map_target_x[h]) {
-                    if (mob_map_target_x[h] - mob_map_x[h] <
-                        mob_speed_pixels[h]) {
-                        mob_map_x[h] = mob_map_target_x[h];
+                if (new_map_x < mob_map_target_x[h]) {
+                    if (mob_map_target_x[h] - new_map_x < speed_pixels) {
+                        new_map_x = mob_map_target_x[h];
                     } else {
-                        mob_map_x[h] += mob_speed_pixels[h];
+                        new_map_x += speed_pixels;
                     }
-                } else if (mob_map_x[h] > mob_map_target_x[h]) {
-                    if (mob_map_x[h] - mob_map_target_x[h] <
-                        mob_speed_pixels[h]) {
-                        mob_map_x[h] = mob_map_target_x[h];
+                } else if (new_map_x > mob_map_target_x[h]) {
+                    if (new_map_x - mob_map_target_x[h] < speed_pixels) {
+                        new_map_x = mob_map_target_x[h];
                     } else {
-                        mob_map_x[h] -= mob_speed_pixels[h];
+                        new_map_x -= speed_pixels;
                     }
                 }
 
-                if (mob_map_y[h] < mob_map_target_y[h]) {
-                    if (mob_map_target_y[h] - mob_map_y[h] <
-                        mob_speed_pixels[h]) {
-                        mob_map_y[h] = mob_map_target_y[h];
+                if (new_map_y < mob_map_target_y[h]) {
+                    if (mob_map_target_y[h] - new_map_y < speed_pixels) {
+                        new_map_y = mob_map_target_y[h];
                     } else {
-                        mob_map_y[h] += mob_speed_pixels[h];
+                        new_map_y += speed_pixels;
                     }
-                } else if (mob_map_y[h] > mob_map_target_y[h]) {
-                    if (mob_map_y[h] - mob_map_target_y[h] <
-                        mob_speed_pixels[h]) {
-                        mob_map_y[h] = mob_map_target_y[h];
+                } else if (new_map_y > mob_map_target_y[h]) {
+                    if (new_map_y - mob_map_target_y[h] < speed_pixels) {
+                        new_map_y = mob_map_target_y[h];
                     } else {
-                        mob_map_y[h] -= mob_speed_pixels[h];
+                        new_map_y -= speed_pixels;
                     }
                 }
             }
         }
 
+        if (new_map_x != mob_map_x[h] || new_map_y != mob_map_y[h]) {
+            if (mob_flags[h] & FLAG_PUSH) {
+                uint8_t const new_tile_x = map_x_to_tile_x(map, new_map_x);
+                uint8_t const new_tile_y = map_y_to_tile_y(map, new_map_y);
+                if (!map_is_passable(map, new_tile_x, new_tile_y)) {
+                    mob_map_target_x[h] = mob_map_x[h];
+                    mob_map_target_y[h] = mob_map_y[h];
+                } else {
+                    mob_map_x[h] = new_map_x;
+                    mob_map_y[h] = new_map_y;
+                }
+            } else {
+                mob_map_x[h] = new_map_x;
+                mob_map_y[h] = new_map_y;
+            }
+        }
+
+        if (mob_has_arrived(h)) {
+            mob_flags[h] &= ~FLAG_PUSH;
+        }
+
         if (mob_sprite[h] != SPRITE_HANDLE_INV) {
-            sprite_set_position(
-                mob_sprite[h],
-                map_x_to_screen_x(map, mob_map_x[h]) + mob_sprite_offset_x[h],
-                map_y_to_screen_y(map, mob_map_y[h]) + mob_sprite_offset_y[h]);
+            if ((mob_flash_timer[h] & 3) == 1) {
+                sprite_hide(mob_sprite[h]);
+            } else {
+                sprite_set_position(mob_sprite[h],
+                                    map_x_to_screen_x(map, mob_map_x[h]) +
+                                        mob_sprite_offset_x[h],
+                                    map_y_to_screen_y(map, mob_map_y[h]) +
+                                        mob_sprite_offset_y[h]);
+            }
+        }
+
+        if (mob_flash_timer[h]) {
+            mob_flash_timer[h]--;
         }
 
         if (mob_flags[h] & FLAG_HAS_BB) {
@@ -102,7 +144,8 @@ void mobs_update(map_handle_t map) {
         }
     }
 
-    // Handlers. Any handler might destroy the mob, so check for existence on each one
+    // Handlers. Any handler might destroy the mob, so check for existence on
+    // each one
     bool do_player_collision = true;
     for (uint8_t h = 0; h < NUM_MOBS; h++) {
         if (mob_type[h] != MOB_UNUSED && mob_has_arrived(h) &&
@@ -145,6 +188,7 @@ mob_handle_t mob_create(enum mob_type type, map_handle_t map,
             mob_map[i] = map;
             mob_sprite_offset_x[i] = 0;
             mob_sprite_offset_y[i] = 0;
+            mob_flash_timer[i] = 0;
             if (!mob_on_create(type, i, map, args)) {
                 mob_destroy(i);
                 return MOB_HANDLE_INV;
@@ -195,6 +239,10 @@ void mob_set_speed(mob_handle_t h, uint8_t pixels, uint8_t frames) {
 }
 
 void mob_set_target(mob_handle_t h, int16_t map_x, int16_t map_y) {
+    if (mob_flags[h] & FLAG_PUSH) {
+        // MOB is being pushed
+        return;
+    }
     mob_map_target_x[h] = map_x;
     mob_map_target_y[h] = map_y;
     mob_flags[h] |= FLAG_TRIGGER_ARRIVED;
@@ -215,4 +263,49 @@ void mob_clear_bb(mob_handle_t h) { mob_flags[h] &= ~FLAG_HAS_BB; }
 bool mob_has_arrived(mob_handle_t h) {
     return mob_map_y[h] == mob_map_target_y[h] &&
            mob_map_x[h] == mob_map_target_x[h];
+}
+
+void mob_flash(mob_handle_t h, uint8_t frames) { mob_flash_timer[h] = frames; }
+
+void mob_push(mob_handle_t h, enum direction direction, uint8_t distance,
+              uint8_t speed) {
+    map_handle_t const map = mob_map[h];
+
+    int16_t target_map_x = mob_map_x[h];
+    int16_t target_map_y = mob_map_y[h];
+
+    switch (direction) {
+        case NORTH: {
+            target_map_y -= distance;
+            if (target_map_y < 0) {
+                target_map_y = 0;
+            }
+            break;
+        }
+
+        case SOUTH:
+            target_map_y += distance;
+            if (target_map_y >= map_get_height_px(map)) {
+                target_map_y = map_get_height_px(map) - 1;
+            }
+            break;
+
+        case EAST:
+            target_map_x += distance;
+            if (target_map_x >= map_get_width_px(map)) {
+                target_map_x = map_get_width_px(map) - 1;
+            }
+            break;
+
+        case WEST:
+            target_map_x -= distance;
+            if (target_map_x < 0) {
+                target_map_x = 0;
+            }
+            break;
+    }
+
+    mob_set_target(h, target_map_x, target_map_y);
+    mob_flags[h] |= FLAG_PUSH;
+    mob_push_speed[h] = speed;
 }

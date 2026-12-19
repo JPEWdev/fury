@@ -39,6 +39,7 @@ int16_t mob_get_map_x(mob_handle_t h);
 int16_t mob_get_map_y(mob_handle_t h);
 void mob_set_bb(mob_handle_t h, struct bb8 const* bb);
 void mob_clear_bb(mob_handle_t h);
+bool mob_has_arrived(mob_handle_t h);
 
 // Handlers. Do not call directly
 void mob_types_init(void);

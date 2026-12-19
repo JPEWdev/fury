@@ -87,8 +87,7 @@ void mobs_update(map_handle_t map) {
                     }
                 }
 
-                if (mob_map_y[h] == mob_map_target_y[h] &&
-                    mob_map_x[h] == mob_map_target_x[h] &&
+                if (mob_has_arrived(h) &&
                     (mob_flags[h] & FLAG_TRIGGER_ARRIVED)) {
                     mob_flags[h] &= ~FLAG_TRIGGER_ARRIVED;
                     mob_on_arrived(mob_type[h], h, map);
@@ -196,3 +195,7 @@ void mob_set_bb(mob_handle_t h, struct bb8 const* bb) {
 
 void mob_clear_bb(mob_handle_t h) { mob_flags[h] &= ~FLAG_HAS_BB; }
 
+bool mob_has_arrived(mob_handle_t h) {
+    return mob_map_y[h] == mob_map_target_y[h] &&
+           mob_map_x[h] == mob_map_target_x[h];
+}

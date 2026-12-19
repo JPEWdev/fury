@@ -50,43 +50,49 @@ void mobs_update(map_handle_t map) {
         if (mob_type[h] == MOB_UNUSED) {
             continue;
         }
-        mob_frame_count[h]++;
-        if (mob_frame_count[h] >= mob_speed_frames[h]) {
-            mob_frame_count[h] = 0;
+        if (mob_speed_pixels[h]) {
+            mob_frame_count[h]++;
+            if (mob_frame_count[h] >= mob_speed_frames[h]) {
+                mob_frame_count[h] = 0;
 
-            if (mob_map_x[h] < mob_map_target_x[h]) {
-                if (mob_map_target_x[h] - mob_map_x[h] < mob_speed_pixels[h]) {
-                    mob_map_x[h] = mob_map_target_x[h];
-                } else {
-                    mob_map_x[h] += mob_speed_pixels[h];
+                if (mob_map_x[h] < mob_map_target_x[h]) {
+                    if (mob_map_target_x[h] - mob_map_x[h] <
+                        mob_speed_pixels[h]) {
+                        mob_map_x[h] = mob_map_target_x[h];
+                    } else {
+                        mob_map_x[h] += mob_speed_pixels[h];
+                    }
+                } else if (mob_map_x[h] > mob_map_target_x[h]) {
+                    if (mob_map_x[h] - mob_map_target_x[h] <
+                        mob_speed_pixels[h]) {
+                        mob_map_x[h] = mob_map_target_x[h];
+                    } else {
+                        mob_map_x[h] -= mob_speed_pixels[h];
+                    }
                 }
-            } else if (mob_map_x[h] > mob_map_target_x[h]) {
-                if (mob_map_x[h] - mob_map_target_x[h] < mob_speed_pixels[h]) {
-                    mob_map_x[h] = mob_map_target_x[h];
-                } else {
-                    mob_map_x[h] -= mob_speed_pixels[h];
-                }
-            }
 
-            if (mob_map_y[h] < mob_map_target_y[h]) {
-                if (mob_map_target_y[h] - mob_map_y[h] < mob_speed_pixels[h]) {
-                    mob_map_y[h] = mob_map_target_y[h];
-                } else {
-                    mob_map_y[h] += mob_speed_pixels[h];
+                if (mob_map_y[h] < mob_map_target_y[h]) {
+                    if (mob_map_target_y[h] - mob_map_y[h] <
+                        mob_speed_pixels[h]) {
+                        mob_map_y[h] = mob_map_target_y[h];
+                    } else {
+                        mob_map_y[h] += mob_speed_pixels[h];
+                    }
+                } else if (mob_map_y[h] > mob_map_target_y[h]) {
+                    if (mob_map_y[h] - mob_map_target_y[h] <
+                        mob_speed_pixels[h]) {
+                        mob_map_y[h] = mob_map_target_y[h];
+                    } else {
+                        mob_map_y[h] -= mob_speed_pixels[h];
+                    }
                 }
-            } else if (mob_map_y[h] > mob_map_target_y[h]) {
-                if (mob_map_y[h] - mob_map_target_y[h] < mob_speed_pixels[h]) {
-                    mob_map_y[h] = mob_map_target_y[h];
-                } else {
-                    mob_map_y[h] -= mob_speed_pixels[h];
-                }
-            }
 
-            if (mob_map_y[h] == mob_map_target_y[h] &&
-                mob_map_x[h] == mob_map_target_x[h] &&
-                (mob_flags[h] & FLAG_TRIGGER_ARRIVED)) {
-                mob_flags[h] &= ~FLAG_TRIGGER_ARRIVED;
-                mob_on_arrived(mob_type[h], h, map);
+                if (mob_map_y[h] == mob_map_target_y[h] &&
+                    mob_map_x[h] == mob_map_target_x[h] &&
+                    (mob_flags[h] & FLAG_TRIGGER_ARRIVED)) {
+                    mob_flags[h] &= ~FLAG_TRIGGER_ARRIVED;
+                    mob_on_arrived(mob_type[h], h, map);
+                }
             }
         }
 

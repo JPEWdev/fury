@@ -176,6 +176,7 @@ mapdata(${CMAKE_PROJECT_NAME} level_1
 configure_file(src/help.txt.in help.txt @ONLY)
 rp6502_asset(${CMAKE_PROJECT_NAME} help ${CMAKE_CURRENT_BINARY_DIR}/help.txt)
 rp6502_executable(${CMAKE_PROJECT_NAME} DATA file RESET file)
+rp6502_web(${CMAKE_PROJECT_NAME})
 
 set(RP6502_CMD "exec ${PYTHON} ${CMAKE_CURRENT_SOURCE_DIR}/tools/rp6502.py -d ${DEVICE}")
 

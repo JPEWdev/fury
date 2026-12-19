@@ -52,7 +52,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
     uint8_t target_tile_y = tile_y;
     while (target_tile_x == tile_x && target_tile_y == tile_y) {
         uint8_t r = rand();
-        switch (r & 0xF) {
+        switch (r & 0x7) {
             case NORTH:
                 if (dir_mask & MOVE_NORTH) {
                     if (tile_y > 0) {

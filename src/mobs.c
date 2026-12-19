@@ -90,14 +90,14 @@ void mobs_update(map_handle_t map) {
     }
 }
 
-mob_handle_t mob_create(enum mob_type type, map_handle_t map, uint8_t tile_x,
-                        uint8_t tile_y) {
+mob_handle_t mob_create(enum mob_type type, map_handle_t map,
+                        struct mob_create_args const* args) {
     for (uint8_t i = 0; i < NUM_MOBS; i++) {
         if (mob_type[i] == MOB_UNUSED) {
             mob_type[i] = type;
             mob_flags[i] = 0;
             mob_map[i] = map;
-            if (!mob_on_create(type, i, map, tile_x, tile_y)) {
+            if (!mob_on_create(type, i, map, args)) {
                 mob_destroy(i);
                 return MOB_HANDLE_INV;
             }

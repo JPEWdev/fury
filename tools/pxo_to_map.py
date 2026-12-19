@@ -219,7 +219,7 @@ def main():
                 for idx, m in enumerate(mob_config["mobs"], start=1):
                     if mob["type"] == m["name"]:
                         map_data.add_data(
-                            struct.pack("BBBB", idx, mob["tile_x"], mob["tile_y"], 0)
+                            struct.pack("BBB", idx, mob["tile_x"], mob["tile_y"])
                         )
                         break
                 else:

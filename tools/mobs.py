@@ -107,7 +107,7 @@ def main():
             }}
 
             bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
-                               uint8_t tile_x, uint8_t tile_y) {{
+                               struct mob_create_args const* args) {{
                 switch(type) {{
                     case MOB_UNUSED:
                         return false;
@@ -116,10 +116,10 @@ def main():
         for idx, mob in enumerate(config["mobs"], start=1):
             fn = f"mob_{mob['name']}_on_create"
             code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            return {fn}(h, map, tile_x, tile_y);\n")
+            code_f.write(f"            return {fn}(h, map, args);\n")
 
             handler_header_f.write(
-                f"bool {fn}(mob_handle_t h, map_handle_t map, uint8_t tile_x, uint8_t tile_y);\n"
+                f"bool {fn}(mob_handle_t h, map_handle_t map, struct mob_create_args const* args);\n"
             )
 
         code_f.write(textwrap.dedent(f"""\

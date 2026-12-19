@@ -13,15 +13,15 @@ static const char* const image_name = "ROM:skeleton";
 
 void mob_skeleton_init(void) {}
 
-bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map, uint8_t tile_x,
-                            uint8_t tile_y) {
+bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map,
+                            struct mob_create_args const* args) {
     if (!mob_simple_sprite_create(h, image_name, 20)) {
         goto fail;
     }
 
     {
-        int16_t x = map_tile_x_center(map, tile_x);
-        int16_t y = map_tile_y_center(map, tile_y);
+        int16_t x = map_tile_x_center(map, args->tile_x);
+        int16_t y = map_tile_y_center(map, args->tile_y);
         mob_set_position(h, x, y);
         mob_set_target(h, x, y);
         mob_set_speed(h, 1, 3);

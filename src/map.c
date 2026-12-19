@@ -25,9 +25,7 @@ struct segment {
 
 struct mob {
     uint8_t type;
-    uint8_t tile_x;
-    uint8_t tile_y;
-    uint8_t unused;
+    struct mob_create_args args;
 };
 
 struct map_header {
@@ -262,7 +260,7 @@ void map_load(map_handle_t h, char const* filename) {
     for (uint16_t sz = 0; sz < hdr.mobs.size; sz += sizeof(struct mob)) {
         struct mob mob;
         read(fd, &mob, sizeof(mob));
-        mob_create(mob.type, h, mob.tile_x, mob.tile_y);
+        mob_create(mob.type, h, &mob.args);
     }
 
 done:

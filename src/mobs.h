@@ -13,6 +13,11 @@ typedef int8_t mob_handle_t;
 typedef int8_t sprite_handle_t;
 typedef uint8_t map_handle_t;
 
+struct mob_create_args {
+    uint8_t tile_x;
+    uint8_t tile_y;
+};
+
 #define MOB_HANDLE_INV (-1)
 
 #define NUM_MOBS (16)
@@ -20,8 +25,8 @@ typedef uint8_t map_handle_t;
 void mobs_init(void);
 void mobs_update(map_handle_t map);
 
-mob_handle_t mob_create(enum mob_type type, map_handle_t map, uint8_t tile_x,
-                        uint8_t tile_y);
+mob_handle_t mob_create(enum mob_type type, map_handle_t map,
+                        struct mob_create_args const* args);
 void mob_destroy(mob_handle_t h);
 void mob_destroy_by_map(map_handle_t map);
 void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,
@@ -36,7 +41,7 @@ int16_t mob_get_map_y(mob_handle_t h);
 void mob_types_init(void);
 void mob_on_arrived(enum mob_type type, mob_handle_t h, map_handle_t map);
 bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
-                   uint8_t tile_x, uint8_t tile_y);
+                   struct mob_create_args const* args);
 void mob_on_destroy(enum mob_type type, mob_handle_t h);
 
 #endif

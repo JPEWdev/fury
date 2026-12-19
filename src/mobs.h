@@ -8,6 +8,7 @@
 #include <stdbool.h>
 
 #include "mob-types.h"
+#include "util.h"
 
 typedef int8_t mob_handle_t;
 typedef int8_t sprite_handle_t;
@@ -36,6 +37,8 @@ void mob_set_speed(mob_handle_t h, uint8_t pixels, uint8_t frames);
 void mob_set_target(mob_handle_t h, int16_t map_x, int16_t map_y);
 int16_t mob_get_map_x(mob_handle_t h);
 int16_t mob_get_map_y(mob_handle_t h);
+void mob_set_bb(mob_handle_t h, struct bb8 const* bb);
+void mob_clear_bb(mob_handle_t h);
 
 // Handlers. Do not call directly
 void mob_types_init(void);

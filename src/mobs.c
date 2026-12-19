@@ -11,6 +11,7 @@
 #include "sprites.h"
 #include "util.h"
 
+#define FLAG_HAS_BB _BV(0)
 #define FLAG_TRIGGER_ARRIVED _BV(1)
 
 static uint8_t mob_type[NUM_MOBS];
@@ -26,6 +27,14 @@ static uint8_t mob_speed_pixels[NUM_MOBS];
 static uint8_t mob_speed_frames[NUM_MOBS];
 static uint8_t mob_frame_count[NUM_MOBS];
 static map_handle_t mob_map[NUM_MOBS];
+static struct bb8 mob_bb[NUM_MOBS];
+static struct bb16 mob_map_bb[NUM_MOBS];
+
+static void set_map_bb(mob_handle_t h) {
+    mob_map_bb[h] =
+        bb_add_offset(&mob_bb[h], mob_map_x[h] + mob_sprite_offset_x[h],
+                      mob_map_y[h] + mob_sprite_offset_y[h]);
+}
 
 void mobs_init(void) {
     for (uint8_t i = 0; i < NUM_MOBS; i++) {
@@ -87,6 +96,10 @@ void mobs_update(map_handle_t map) {
                 map_x_to_screen_x(map, mob_map_x[h]) + mob_sprite_offset_x[h],
                 map_y_to_screen_y(map, mob_map_y[h]) + mob_sprite_offset_y[h]);
         }
+
+        if (mob_flags[h] & FLAG_HAS_BB) {
+            set_map_bb(h);
+        }
     }
 }
 
@@ -97,6 +110,8 @@ mob_handle_t mob_create(enum mob_type type, map_handle_t map,
             mob_type[i] = type;
             mob_flags[i] = 0;
             mob_map[i] = map;
+            mob_sprite_offset_x[i] = 0;
+            mob_sprite_offset_y[i] = 0;
             if (!mob_on_create(type, i, map, args)) {
                 mob_destroy(i);
                 return MOB_HANDLE_INV;
@@ -155,4 +170,12 @@ void mob_set_target(mob_handle_t h, int16_t map_x, int16_t map_y) {
 int16_t mob_get_map_x(mob_handle_t h) { return mob_map_x[h]; }
 
 int16_t mob_get_map_y(mob_handle_t h) { return mob_map_y[h]; }
+
+void mob_set_bb(mob_handle_t h, struct bb8 const* bb) {
+    mob_bb[h] = *bb;
+    mob_flags[h] |= FLAG_HAS_BB;
+    set_map_bb(h);
+}
+
+void mob_clear_bb(mob_handle_t h) { mob_flags[h] &= ~FLAG_HAS_BB; }
 

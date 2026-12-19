@@ -47,7 +47,6 @@ void mobs_init(void) {
 }
 
 void mobs_update(map_handle_t map) {
-    bool do_player_collision = true;
     for (uint8_t h = 0; h < NUM_MOBS; h++) {
         if (mob_type[h] == MOB_UNUSED) {
             continue;
@@ -88,12 +87,6 @@ void mobs_update(map_handle_t map) {
                         mob_map_y[h] -= mob_speed_pixels[h];
                     }
                 }
-
-                if (mob_has_arrived(h) &&
-                    (mob_flags[h] & FLAG_TRIGGER_ARRIVED)) {
-                    mob_flags[h] &= ~FLAG_TRIGGER_ARRIVED;
-                    mob_on_arrived(mob_type[h], h, map);
-                }
             }
         }
 
@@ -106,13 +99,23 @@ void mobs_update(map_handle_t map) {
 
         if (mob_flags[h] & FLAG_HAS_BB) {
             set_map_bb(h);
-            // Check for collisions. Only one MOB is allowed to collide with
-            // the player on any given frame
-            if (do_player_collision &&
-                bb16_intersect(player_get_map_bb(), &mob_map_bb[h])) {
-                mob_on_player_collision(mob_type[h], h);
-                do_player_collision = false;
-            }
+        }
+    }
+
+    // Handlers. Any handler might destroy the mob, so check for existence on each one
+    bool do_player_collision = true;
+    for (uint8_t h = 0; h < NUM_MOBS; h++) {
+        if (mob_type[h] != MOB_UNUSED && mob_has_arrived(h) &&
+            (mob_flags[h] & FLAG_TRIGGER_ARRIVED)) {
+            mob_flags[h] &= ~FLAG_TRIGGER_ARRIVED;
+            mob_on_arrived(mob_type[h], h, map);
+        }
+
+        if (do_player_collision && mob_type[h] != MOB_UNUSED &&
+            (mob_flags[h] & FLAG_HAS_BB) &&
+            bb16_intersect(player_get_map_bb(), &mob_map_bb[h])) {
+            mob_on_player_collision(mob_type[h], h);
+            do_player_collision = false;
         }
     }
 

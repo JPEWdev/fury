@@ -102,7 +102,6 @@ endfunction()
 #    set(${SOURCE_LIST} "${${SOURCE_LIST}}" PARENT_SCOPE)
 #endfunction()
 
-
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mobs)
 add_custom_command(
     OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-types.h
@@ -121,9 +120,11 @@ add_custom_command(
 add_executable(${CMAKE_PROJECT_NAME}
     src/bcd.c
     src/char.c
+    src/coin.c
     src/debug-isr.S
     src/debug.c
     src/gamepad.c
+    src/heart.c
     src/image-loader.c
     src/keyboard.c
     src/main.c
@@ -164,6 +165,8 @@ image(${CMAKE_PROJECT_NAME} player ${CMAKE_CURRENT_SOURCE_DIR}/images/player.pxo
 image(${CMAKE_PROJECT_NAME} player_attack ${CMAKE_CURRENT_SOURCE_DIR}/images/player_attack.pxo 4)
 image(${CMAKE_PROJECT_NAME} sword ${CMAKE_CURRENT_SOURCE_DIR}/images/sword.pxo 4)
 image(${CMAKE_PROJECT_NAME} skeleton ${CMAKE_CURRENT_SOURCE_DIR}/images/skeleton.pxo 4)
+image(${CMAKE_PROJECT_NAME} coin ${CMAKE_CURRENT_SOURCE_DIR}/images/coin.pxo 4)
+image(${CMAKE_PROJECT_NAME} heart ${CMAKE_CURRENT_SOURCE_DIR}/images/heart.pxo 4)
 
 mapdata(${CMAKE_PROJECT_NAME} level_1
     ${CMAKE_CURRENT_SOURCE_DIR}/images/level_1.pxo

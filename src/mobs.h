@@ -35,6 +35,7 @@ void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,
 void mob_set_position(mob_handle_t h, int16_t map_x, int16_t map_y);
 void mob_set_speed(mob_handle_t h, uint8_t pixels, uint8_t frames);
 void mob_set_target(mob_handle_t h, int16_t map_x, int16_t map_y);
+map_handle_t mob_get_map_handle(mob_handle_t h);
 int16_t mob_get_map_x(mob_handle_t h);
 int16_t mob_get_map_y(mob_handle_t h);
 void mob_set_bb(mob_handle_t h, struct bb8 const* bb);

@@ -2,6 +2,12 @@
     "mobs": [
         {
             "name": "skeleton"
+        },
+        {
+            "name": "heart"
+        },
+        {
+            "name": "coin"
         }
     ]
 }

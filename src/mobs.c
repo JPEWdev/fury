@@ -248,6 +248,8 @@ void mob_set_target(mob_handle_t h, int16_t map_x, int16_t map_y) {
     mob_flags[h] |= FLAG_TRIGGER_ARRIVED;
 }
 
+map_handle_t mob_get_map_handle(mob_handle_t h) { return mob_map[h]; }
+
 int16_t mob_get_map_x(mob_handle_t h) { return mob_map_x[h]; }
 
 int16_t mob_get_map_y(mob_handle_t h) { return mob_map_y[h]; }

@@ -52,7 +52,23 @@ fail:
 
 void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
     if (mob_simple_health_get_health(h) == 0) {
+        map_handle_t map = mob_get_map_handle(h);
+        struct mob_create_args const args = {
+            .tile_x = map_x_to_tile_x(map, mob_get_map_x(h)),
+            .tile_y = map_y_to_tile_y(map, mob_get_map_y(h)),
+        };
+
         mob_destroy(h);
+        switch (rand() & 0x3) {
+            case 0:
+            case 1: {
+                mob_create(MOB_HEART, map, &args);
+                break;
+            }
+            case 2:
+                mob_create(MOB_COIN, map, &args);
+                break;
+        }
         return;
     }
     uint8_t const tile_x = map_x_to_tile_x(map, mob_get_map_x(h));

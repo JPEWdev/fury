@@ -22,5 +22,7 @@ int16_t player_get_map_x(void);
 int16_t player_get_center_map_x(void);
 int16_t player_get_map_y(void);
 int16_t player_get_center_map_y(void);
+uint8_t player_get_tile_x(void);
+uint8_t player_get_tile_y(void);
 
 #endif

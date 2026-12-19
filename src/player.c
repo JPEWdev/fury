@@ -26,6 +26,8 @@ static sprite_handle_t player_sprite;
 static sprite_handle_t weapon_sprite;
 static int16_t player_map_x = 0;
 static int16_t player_map_y = 0;
+static uint8_t player_tile_x = 0;
+static uint8_t player_tile_y = 0;
 static uint8_t prev_dir_mask = 0;
 static uint8_t prev_facing_dir_mask = 0;
 static uint8_t player_speed = 1;
@@ -257,6 +259,9 @@ void player_update(map_handle_t map) {
         sprite_hide(weapon_sprite);
     }
 
+    player_tile_x = map_x_to_tile_x(map, player_get_center_map_x());
+    player_tile_y = map_y_to_tile_y(map, player_get_center_map_y());
+
     map_center(map, player_map_x + PLAYER_SPRITE_DIM / 2,
                player_map_y + PLAYER_SPRITE_DIM / 2);
 }
@@ -294,4 +299,8 @@ int16_t player_get_map_y(void) { return player_map_y; }
 int16_t player_get_center_map_y(void) {
     return player_get_map_y() + PLAYER_SPRITE_DIM / 2;
 }
+
+uint8_t player_get_tile_x(void) { return player_tile_x; }
+
+uint8_t player_get_tile_y(void) { return player_tile_y; }
 

@@ -42,8 +42,8 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
     uint8_t tile_x = map_x_to_tile_x(map, mob_get_map_x(h));
     uint8_t tile_y = map_y_to_tile_y(map, mob_get_map_y(h));
 
-    uint8_t player_tile_x = map_x_to_tile_x(map, player_get_center_map_x());
-    uint8_t player_tile_y = map_y_to_tile_y(map, player_get_center_map_y());
+    uint8_t player_tile_x = player_get_tile_x();
+    uint8_t player_tile_y = player_get_tile_y();
 
     int16_t x;
     if (tile_x < player_tile_x) {

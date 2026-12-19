@@ -207,6 +207,12 @@ def main():
                         if attr in MESSAGE_ATTR:
                             messages.add(MESSAGE_ATTR.index(attr))
 
+        with map_data.segment():
+            for mob in config.get("mobs", []):
+                map_data.add_data(
+                    struct.pack("BBBB", mob["type"], mob["tile_x"], mob["tile_y"], 0)
+                )
+
         for frame_idx, frame in enumerate(data["frames"]):
             for cell_idx in tile_layers:
                 cells = frame["cels"][cell_idx]

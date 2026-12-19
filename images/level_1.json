@@ -1,5 +1,17 @@
 {
     "messages": {
         "txt-1": ["This is a sign."]
-    }
+    },
+    "mobs": [
+        {
+            "type": 1,
+            "tile_x": 2,
+            "tile_y": 2
+        },
+        {
+            "type": 1,
+            "tile_x": 10,
+            "tile_y": 10
+        }
+    ]
 }

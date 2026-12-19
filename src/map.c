@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 #include "debug.h"
+#include "mobs.h"
 #include "xram.h"
 
 #ifndef SEEK_SET
@@ -22,6 +23,13 @@ struct segment {
     uint16_t size;
 } __attribute__((packed));
 
+struct mob {
+    uint8_t type;
+    uint8_t tile_x;
+    uint8_t tile_y;
+    uint8_t unused;
+};
+
 struct map_header {
     uint8_t bpp_pow2;
     uint8_t tile_dim_pow2;
@@ -33,6 +41,7 @@ struct map_header {
     struct segment palette;
     struct segment tiles;
     struct segment attributes;
+    struct segment mobs;
 } __attribute__((packed));
 
 struct txt_header {
@@ -246,6 +255,13 @@ void map_load(map_handle_t h, char const* filename) {
     map_animation_counter[h] = ANIMATION_FRAMES;
 
     set_planes(h);
+
+    f_lseek(hdr.mobs.offset, SEEK_SET, fd);
+    for (uint16_t sz = 0; sz < hdr.mobs.size; sz += sizeof(struct mob)) {
+        struct mob mob;
+        read(fd, &mob, sizeof(mob));
+        mob_type_create(mob.type, h, mob.tile_x, mob.tile_y);
+    }
 
 done:
     if (fd >= 0) {

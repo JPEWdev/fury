@@ -216,7 +216,6 @@ int main(void) {
                FONT_COLOR_TRANSPARENT);
 
     bool inspect = false;
-    mob_type_create(MOB_SKELETON, map, 2, 2);
 
     while (true) {
         update_sprites();

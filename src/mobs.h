@@ -49,6 +49,7 @@ bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
 void mob_on_destroy(enum mob_type type, mob_handle_t h);
 void mob_on_process(enum mob_type type, mob_handle_t h, map_handle_t map);
 void mob_on_player_collision(enum mob_type type, mob_handle_t h);
+void mob_on_weapon_collision(enum mob_type type, mob_handle_t h);
 
 #endif
 

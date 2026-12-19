@@ -39,6 +39,7 @@ static uint8_t player_health = 3;
 static uint8_t player_full_health = 6;
 static uint8_t player_heal_remaining = 0;
 static struct bb16 player_map_bb;
+static struct bb16 weapon_map_bb;
 static uint8_t player_damage_counter = 0;
 static enum direction player_push_dir;
 static uint8_t player_push_counter = 0;
@@ -49,11 +50,43 @@ static const int8_t sword_offset_x[DIRECTION_COUNT] = {
     [EAST] = 7,
     [WEST] = -7,
 };
+
 static const int8_t sword_offset_y[DIRECTION_COUNT] = {
     [NORTH] = -9,
     [SOUTH] = 8,
     [EAST] = -6,
     [WEST] = 6,
+};
+
+static const struct bb8 sword_bb[DIRECTION_COUNT] = {
+    [NORTH] =
+        {
+            .north = 0,
+            .south = 9,
+            .east = 15,
+            .west = 12,
+        },
+    [SOUTH] =
+        {
+            .north = 6,
+            .south = 15,
+            .east = 3,
+            .west = 0,
+        },
+    [EAST] =
+        {
+            .north = 12,
+            .south = 15,
+            .east = 15,
+            .west = 6,
+        },
+    [WEST] =
+        {
+            .north = 0,
+            .south = 3,
+            .east = 9,
+            .west = 0,
+        },
 };
 
 static const int8_t inspect_offset_x[DIRECTION_COUNT] = {
@@ -282,6 +315,9 @@ void player_update(map_handle_t map) {
                          true);
     }
 
+    int16_t weapon_map_x = player_map_x + sword_offset_x[player_facing];
+    int16_t weapon_map_y = player_map_y + sword_offset_y[player_facing];
+
     if ((player_damage_counter & 3) == 1) {
         sprite_hide(player_sprite);
         sprite_hide(weapon_sprite);
@@ -290,10 +326,8 @@ void player_update(map_handle_t map) {
                             map_y_to_screen_y(map, player_map_y));
         if (attacking) {
             sprite_set_position(weapon_sprite,
-                                map_x_to_screen_x(map, player_map_x) +
-                                    sword_offset_x[player_facing],
-                                map_y_to_screen_y(map, player_map_y) +
-                                    sword_offset_y[player_facing]);
+                                map_x_to_screen_x(map, weapon_map_x),
+                                map_y_to_screen_y(map, weapon_map_y));
         } else {
             sprite_hide(weapon_sprite);
         }
@@ -308,6 +342,8 @@ void player_update(map_handle_t map) {
 
     player_map_bb =
         bb_add_offset(&player_collision_bb, player_map_x, player_map_y);
+    weapon_map_bb =
+        bb_add_offset(&sword_bb[player_facing], weapon_map_x, weapon_map_y);
 
     map_center(map, player_map_x + PLAYER_SPRITE_DIM / 2,
                player_map_y + PLAYER_SPRITE_DIM / 2);
@@ -371,3 +407,7 @@ uint8_t player_get_tile_x(void) { return player_tile_x; }
 uint8_t player_get_tile_y(void) { return player_tile_y; }
 
 struct bb16 const* player_get_map_bb(void) { return &player_map_bb; }
+
+bool player_weapon_collision(struct bb16 const* map_bb) {
+    return player_attacking && bb16_intersect(map_bb, &weapon_map_bb);
+}

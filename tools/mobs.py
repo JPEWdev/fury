@@ -23,6 +23,7 @@ HANDLERS = {
     },
     "on_destroy": {},
     "on_player_collision": {},
+    "on_weapon_collision": {},
     "on_process": {
         "args": [("map_handle_t", "map")],
     },

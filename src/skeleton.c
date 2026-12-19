@@ -129,3 +129,8 @@ void mob_skeleton_on_process(mob_handle_t h, map_handle_t map) {}
 void mob_skeleton_on_player_collision(mob_handle_t h) {
     player_damage_from(1, mob_get_map_x(h), mob_get_map_y(h));
 }
+
+void mob_skeleton_on_weapon_collision(mob_handle_t h) {
+    mob_destroy(h);
+    player_stop_attack();
+}

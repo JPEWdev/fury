@@ -29,5 +29,6 @@ int16_t player_get_center_map_y(void);
 uint8_t player_get_tile_x(void);
 uint8_t player_get_tile_y(void);
 struct bb16 const* player_get_map_bb(void);
+bool player_weapon_collision(struct bb16 const* map_bb);
 
 #endif

@@ -117,6 +117,11 @@ void mobs_update(map_handle_t map) {
             mob_on_player_collision(mob_type[h], h);
             do_player_collision = false;
         }
+
+        if (mob_type[h] != MOB_UNUSED && (mob_flags[h] & FLAG_HAS_BB) &&
+            player_weapon_collision(&mob_map_bb[h])) {
+            mob_on_weapon_collision(mob_type[h], h);
+        }
     }
 
     {

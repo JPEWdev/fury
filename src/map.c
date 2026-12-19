@@ -180,6 +180,8 @@ void map_load(map_handle_t h, char const* filename) {
     xram_free(map_palette_xram_addr[h]);
     map_palette_xram_addr[h] = 0;
 
+    mob_destroy_by_map(h);
+
     fd = open(filename, O_RDONLY);
     if (fd < 0) {
         FATAL("Unable to open %s", filename);

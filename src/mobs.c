@@ -25,6 +25,7 @@ static uint8_t mob_flags[NUM_MOBS];
 static uint8_t mob_speed_pixels[NUM_MOBS];
 static uint8_t mob_speed_frames[NUM_MOBS];
 static uint8_t mob_frame_count[NUM_MOBS];
+static map_handle_t mob_map[NUM_MOBS];
 
 void mobs_init(void) {
     for (uint8_t i = 0; i < NUM_MOBS; i++) {
@@ -95,6 +96,7 @@ mob_handle_t mob_create(enum mob_type type, map_handle_t map, uint8_t tile_x,
         if (mob_type[i] == MOB_UNUSED) {
             mob_type[i] = type;
             mob_flags[i] = 0;
+            mob_map[i] = map;
             if (!mob_on_create(type, i, map, tile_x, tile_y)) {
                 mob_destroy(i);
                 return MOB_HANDLE_INV;
@@ -114,6 +116,15 @@ void mob_destroy(mob_handle_t h) {
     sprite_unref(mob_sprite[h]);
     mob_sprite[h] = SPRITE_HANDLE_INV;
     mob_type[h] = MOB_UNUSED;
+    mob_map[h] = MAP_HANDLE_INV;
+}
+
+void mob_destroy_by_map(map_handle_t map) {
+    for (mob_handle_t h = 0; h < NUM_MOBS; h++) {
+        if (mob_type[h] != MOB_UNUSED && mob_map[h] == map) {
+            mob_destroy(h);
+        }
+    }
 }
 
 void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,

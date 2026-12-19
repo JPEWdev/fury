@@ -23,6 +23,7 @@ void mobs_update(map_handle_t map);
 mob_handle_t mob_create(enum mob_type type, map_handle_t map, uint8_t tile_x,
                         uint8_t tile_y);
 void mob_destroy(mob_handle_t h);
+void mob_destroy_by_map(map_handle_t map);
 void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,
                     int8_t offset_y);
 void mob_set_position(mob_handle_t h, int16_t map_x, int16_t map_y);

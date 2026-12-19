@@ -158,7 +158,12 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     src
 )
 
-add_subdirectory(images)
+image(${CMAKE_PROJECT_NAME} tiles ${CMAKE_CURRENT_SOURCE_DIR}/images/tiles.pxo 4)
+image(${CMAKE_PROJECT_NAME} font ${CMAKE_CURRENT_SOURCE_DIR}/images/font.pxo 1 --no-palette)
+image(${CMAKE_PROJECT_NAME} player ${CMAKE_CURRENT_SOURCE_DIR}/images/player.pxo 4)
+image(${CMAKE_PROJECT_NAME} player_attack ${CMAKE_CURRENT_SOURCE_DIR}/images/player_attack.pxo 4)
+image(${CMAKE_PROJECT_NAME} sword ${CMAKE_CURRENT_SOURCE_DIR}/images/sword.pxo 4)
+image(${CMAKE_PROJECT_NAME} skeleton ${CMAKE_CURRENT_SOURCE_DIR}/images/skeleton.pxo 4)
 
 mapdata(${CMAKE_PROJECT_NAME} level_1
     ${CMAKE_CURRENT_SOURCE_DIR}/images/level_1.pxo

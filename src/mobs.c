@@ -104,12 +104,15 @@ void mob_destroy(mob_handle_t h) {
         return;
     }
     mob_on_destroy(mob_type[h], h);
+    sprite_unref(mob_sprite[h]);
     mob_sprite[h] = SPRITE_HANDLE_INV;
     mob_type[h] = MOB_UNUSED;
 }
 
 void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,
                     int8_t offset_y) {
+    sprite_ref(sprite);
+    sprite_unref(mob_sprite[h]);
     mob_sprite[h] = sprite;
     mob_sprite_offset_x[h] = offset_x;
     mob_sprite_offset_y[h] = offset_y;

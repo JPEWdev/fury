@@ -21,7 +21,8 @@ void update_sprites(void);
 sprite_handle_t sprite_create(uint8_t plane);
 void sprite_set_image(sprite_handle_t h, image_handle_t image,
                       bool reset_animation);
-void sprite_destroy(sprite_handle_t h);
+void sprite_ref(sprite_handle_t h);
+void sprite_unref(sprite_handle_t h);
 void sprite_set_position(sprite_handle_t h, int16_t x, int16_t y);
 void sprite_set_animation_speed(sprite_handle_t h, uint16_t frames);
 void sprite_set_animation_direction(sprite_handle_t h, uint8_t dir_mask);

@@ -16,7 +16,7 @@
 
 #define NUM_SPRITES ARRAY_SIZE(XRAM.sprites)
 
-static uint8_t sprite_flags[NUM_SPRITES];
+static uint8_t sprite_ref_count[NUM_SPRITES];
 static image_handle_t sprite_image[NUM_SPRITES];
 static int16_t sprite_x[NUM_SPRITES];
 static int16_t sprite_y[NUM_SPRITES];
@@ -125,8 +125,7 @@ void update_sprites(void) {
 sprite_handle_t sprite_create(uint8_t plane) {
     uint8_t idx;
     for (idx = 0; idx < SPRITES_PER_PLANE; idx++) {
-        if ((sprite_flags[plane * SPRITES_PER_PLANE + idx] & FLAG_IN_USE) ==
-            0) {
+        if (sprite_ref_count[plane * SPRITES_PER_PLANE + idx] == 0) {
             break;
         }
     }
@@ -134,7 +133,7 @@ sprite_handle_t sprite_create(uint8_t plane) {
         return SPRITE_HANDLE_INV;
     }
     idx += plane * SPRITES_PER_PLANE;
-    sprite_flags[idx] = FLAG_IN_USE;
+    sprite_ref_count[idx] = 1;
     sprite_image[idx] = -1;
     sprite_frame[idx] = 0;
     sprite_animation_timer_target[idx] = 0;
@@ -145,11 +144,21 @@ sprite_handle_t sprite_create(uint8_t plane) {
     return idx;
 }
 
-void sprite_destroy(sprite_handle_t h) {
+void sprite_ref(sprite_handle_t h) {
     if (h == SPRITE_HANDLE_INV) {
         return;
     }
-    sprite_flags[h] = 0;
+    sprite_ref_count[h]++;
+}
+
+void sprite_unref(sprite_handle_t h) {
+    if (h == SPRITE_HANDLE_INV || sprite_ref_count[h] == 0) {
+        return;
+    }
+    sprite_ref_count[h]--;
+    if (sprite_ref_count[h] != 0) {
+        return;
+    }
 
     image_unref(sprite_image[h]);
     sprite_image[h] = -1;

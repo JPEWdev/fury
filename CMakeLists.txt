@@ -128,6 +128,7 @@ add_executable(${CMAKE_PROJECT_NAME}
     src/keyboard.c
     src/main.c
     src/map.c
+    src/mob-move.c
     src/mob-simple-sprite.c
     src/mobs.c
     src/palette.c

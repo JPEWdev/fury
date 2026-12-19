@@ -7,6 +7,7 @@
 #include "image-loader.h"
 #include "map.h"
 #include "mob-handlers.h"
+#include "mob-move.h"
 #include "mob-simple-sprite.h"
 #include "player.h"
 #include "sprites.h"
@@ -46,25 +47,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
         return;
     }
 
-    uint8_t dir_mask = 0;
-    if (tile_y > 0 && map_is_passable(map, tile_x, tile_y - 1)) {
-        dir_mask |= _BV(NORTH);
-    }
-
-    if (tile_y < map_get_height_tile(map) - 1 &&
-        map_is_passable(map, tile_x, tile_y + 1)) {
-        dir_mask |= _BV(SOUTH);
-    }
-
-    if (tile_x > 0 && map_is_passable(map, tile_x - 1, tile_y)) {
-        dir_mask |= _BV(WEST);
-    }
-
-    if (tile_x < map_get_width_tile(map) - 1 &&
-        map_is_passable(map, tile_x + 1, tile_y)) {
-        dir_mask |= _BV(EAST);
-    }
-
+    uint8_t dir_mask = mob_move_available(map, tile_x, tile_y, MOVE_CARDINAL);
     if (!dir_mask) {
         return;
     }
@@ -75,7 +58,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
         uint8_t r = rand();
         switch (r & 0xF) {
             case NORTH:
-                if (dir_mask & _BV(NORTH)) {
+                if (dir_mask & MOVE_NORTH) {
                     if (tile_y > 0) {
                         target_tile_y = tile_y - 1;
                     }
@@ -83,7 +66,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
                 break;
 
             case SOUTH:
-                if (dir_mask & _BV(SOUTH)) {
+                if (dir_mask & MOVE_SOUTH) {
                     if (tile_y < map_get_height_tile(map) - 1) {
                         target_tile_y = tile_y + 1;
                     }
@@ -91,7 +74,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
                 break;
 
             case EAST:
-                if (dir_mask & _BV(EAST)) {
+                if (dir_mask & MOVE_EAST) {
                     if (tile_x < map_get_width_tile(map) - 1) {
                         target_tile_x = tile_x + 1;
                     }
@@ -99,7 +82,7 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
                 break;
 
             case WEST:
-                if (dir_mask & _BV(WEST)) {
+                if (dir_mask & MOVE_WEST) {
                     if (tile_x > 0) {
                         target_tile_x = tile_x - 1;
                     }
@@ -107,22 +90,22 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
                 break;
 
             default: {
-                if (tile_x < player_tile_x && (dir_mask & _BV(EAST))) {
+                if (tile_x < player_tile_x && (dir_mask & MOVE_EAST)) {
                     target_tile_x = tile_x + 1;
                     break;
                 }
 
-                if (tile_x > player_tile_x && (dir_mask & _BV(WEST))) {
+                if (tile_x > player_tile_x && (dir_mask & MOVE_WEST)) {
                     target_tile_x = tile_x - 1;
                     break;
                 }
 
-                if (tile_y < player_tile_y && (dir_mask & _BV(SOUTH))) {
+                if (tile_y < player_tile_y && (dir_mask & MOVE_SOUTH)) {
                     target_tile_y = tile_y + 1;
                     break;
                 }
 
-                if (tile_y > player_tile_y && (dir_mask & _BV(NORTH))) {
+                if (tile_y > player_tile_y && (dir_mask & MOVE_NORTH)) {
                     target_tile_y = tile_y - 1;
                     break;
                 }

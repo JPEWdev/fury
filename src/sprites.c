@@ -51,10 +51,12 @@ static void next_frame(sprite_handle_t h) {
 
 void init_sprites(void) {}
 
-void init_sprite_plane(uint8_t plane, uint8_t bpp_pow2, uint8_t size_pow2) {
-    int ret = xreg_vga_mode(VGA_MODE_SPRITE, bpp_pow2 | (size_pow2 - 3) << 3,
-                            XRAM_ADDR(sprites[plane * SPRITES_PER_PLANE]),
-                            SPRITES_PER_PLANE, plane, 0, 0);
+void init_sprite_plane(uint8_t plane, uint8_t bpp_pow2, uint8_t size_pow2,
+                       uint16_t first_scanline, uint16_t last_scanline) {
+    int ret =
+        xreg_vga_mode(VGA_MODE_SPRITE, bpp_pow2 | (size_pow2 - 3) << 3,
+                      XRAM_ADDR(sprites[plane * SPRITES_PER_PLANE]),
+                      SPRITES_PER_PLANE, plane, first_scanline, last_scanline);
     if (ret != 0) {
         FATAL("Sprite init faile %d", ret);
         return;

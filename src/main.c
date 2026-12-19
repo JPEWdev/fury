@@ -167,8 +167,8 @@ int main(void) {
         FATAL("VGA init failed %d");
         return 1;
     }
-    init_sprite_plane(0, POW2_4, POW2_16);
-    init_sprite_plane(1, POW2_4, POW2_16);
+    init_sprite_plane(0, POW2_4, POW2_16, MAP_Y, MAP_Y + MAP_HEIGHT - 1);
+    init_sprite_plane(1, POW2_4, POW2_16, MAP_Y, MAP_Y + MAP_HEIGHT - 1);
 
     map = map_config_create();
     if (map == MAP_HANDLE_INV) {

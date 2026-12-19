@@ -15,7 +15,8 @@ typedef int8_t image_handle_t;
 #define SPRITE_ANIMATION_FRAMES_MAX (4)
 #define SPRITE_ANIMATION_FRAME_REPEAT (0xFF)
 
-void init_sprite_plane(uint8_t plane, uint8_t bpp_pow2, uint8_t size_pow2);
+void init_sprite_plane(uint8_t plane, uint8_t bpp_pow2, uint8_t size_pow2,
+                       uint16_t first_scanline, uint16_t last_scanline);
 void update_sprites(void);
 
 sprite_handle_t sprite_create(uint8_t plane);

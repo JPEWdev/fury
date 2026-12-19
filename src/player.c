@@ -21,6 +21,8 @@
 #define PLAYER_DAMAGE_PUSH_SPEED (1)
 #define PLAYER_DAMAGE_PUSH_FRAMES (30)
 
+#define FLAG_STOP_ATTACK _BV(0)
+
 static image_handle_t player_image[DIRECTION_COUNT];
 static image_handle_t player_attack_image[DIRECTION_COUNT];
 static image_handle_t player_sword_image[DIRECTION_COUNT];
@@ -35,6 +37,7 @@ static uint8_t prev_dir_mask = 0;
 static uint8_t prev_facing_dir_mask = 0;
 static uint8_t player_speed = 1;
 static bool player_attacking = false;
+static uint8_t player_flags = 0;
 static uint8_t player_health = 3;
 static uint8_t player_full_health = 6;
 static uint8_t player_heal_remaining = 0;
@@ -173,7 +176,14 @@ void player_update(map_handle_t map) {
         player_health = min(player_health, player_full_health);
         player_heal_remaining--;
     }
-    bool attacking = !!(btn_input & RIA_GAMEPAD_BTN0_A);
+    bool attacking = false;
+    if (btn_input & RIA_GAMEPAD_BTN0_A) {
+        if (!(player_flags & FLAG_STOP_ATTACK)) {
+            attacking = true;
+        }
+    } else {
+        player_flags &= ~FLAG_STOP_ATTACK;
+    }
 
     int16_t new_x = player_map_x;
     int16_t new_y = player_map_y;
@@ -366,6 +376,7 @@ bool player_damage(uint8_t damage) {
             player_health -= damage;
         }
         player_damage_counter = PLAYER_DAMAGE_COUNTER_INIT;
+        player_stop_attack();
         return true;
     }
     return false;
@@ -411,3 +422,5 @@ struct bb16 const* player_get_map_bb(void) { return &player_map_bb; }
 bool player_weapon_collision(struct bb16 const* map_bb) {
     return player_attacking && bb16_intersect(map_bb, &weapon_map_bb);
 }
+
+void player_stop_attack(void) { player_flags |= FLAG_STOP_ATTACK; }

@@ -43,10 +43,6 @@ void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {
     uint8_t const player_tile_x = player_get_tile_x();
     uint8_t const player_tile_y = player_get_tile_y();
 
-    if (tile_x == player_tile_x && tile_y == player_tile_y) {
-        return;
-    }
-
     uint8_t dir_mask = mob_move_available(map, tile_x, tile_y, MOVE_CARDINAL);
     if (!dir_mask) {
         return;

@@ -72,6 +72,8 @@ static uint16_t map_xreg_config[MAX_MAP_CONFIGS];
 static int16_t map_x_pos[MAX_MAP_CONFIGS];
 static int16_t map_y_pos[MAX_MAP_CONFIGS];
 static uint8_t map_attr[MAX_MAP_CONFIGS][MAX_MAP_HEIGHT][MAX_MAP_WIDTH];
+static uint8_t map_height_tile[MAX_MAP_CONFIGS];
+static uint8_t map_width_tile[MAX_MAP_CONFIGS];
 static uint16_t map_width_px[MAX_MAP_CONFIGS];
 static uint16_t map_height_px[MAX_MAP_CONFIGS];
 static uint8_t map_width_tile[MAX_MAP_CONFIGS];
@@ -197,6 +199,8 @@ void map_load(map_handle_t h, char const* filename) {
     map_txt_file[h][sizeof(map_txt_file) - 1] = '\0';
 
     map_num_frames[h] = min(hdr.num_frames, MAX_FRAMES);
+    map_width_tile[h] = hdr.map_tile_width;
+    map_height_tile[h] = hdr.map_tile_height;
 
     map_palette_xram_addr[h] = read_segment_xram(fd, &hdr.palette);
     if (!map_palette_xram_addr[h]) {
@@ -312,6 +316,10 @@ void map_set_pos(map_handle_t h, int16_t x, int16_t y) {
     map_x_pos[h] = x;
     map_y_pos[h] = y;
 }
+
+uint8_t map_get_height_tile(map_handle_t h) { return map_height_tile[h]; }
+
+uint8_t map_get_width_tile(map_handle_t h) { return map_width_tile[h]; }
 
 uint16_t map_get_height_px(map_handle_t h) { return map_height_px[h]; }
 

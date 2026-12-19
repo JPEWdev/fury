@@ -26,6 +26,8 @@ map_handle_t map_config_create(void);
 void map_set_scanlines(map_handle_t h, uint16_t first_scanline,
                        uint16_t last_scanline);
 void map_set_pos(map_handle_t h, int16_t x, int16_t y);
+uint8_t map_get_height_tile(map_handle_t h);
+uint8_t map_get_width_tile(map_handle_t h);
 uint16_t map_get_height_px(map_handle_t h);
 uint16_t map_get_width_px(map_handle_t h);
 map_tile_attr_t map_get_attr(map_handle_t h, uint8_t tile_x, uint8_t tile_y);

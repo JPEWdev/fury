@@ -342,6 +342,41 @@ uint8_t map_y_to_tile_y(map_handle_t h, int16_t map_y) {
     return map_y / 8;
 }
 
+uint8_t map_tile_dim(map_handle_t h) {
+    if (map_flags[h] & FLAG_16x16) {
+        return 16;
+    }
+    return 8;
+}
+
+int16_t map_tile_x_to_x(map_handle_t h, uint8_t tile_x) {
+    if (map_flags[h] & FLAG_16x16) {
+        return tile_x * 16;
+    }
+    return tile_x * 8;
+}
+
+int16_t map_tile_y_to_y(map_handle_t h, uint8_t tile_y) {
+    if (map_flags[h] & FLAG_16x16) {
+        return tile_y * 16;
+    }
+    return tile_y * 8;
+}
+
+int16_t map_tile_x_center(map_handle_t h, uint8_t tile_x) {
+    if (map_flags[h] & FLAG_16x16) {
+        return tile_x * 16 + 8;
+    }
+    return tile_x * 8 + 4;
+}
+
+int16_t map_tile_y_center(map_handle_t h, uint8_t tile_y) {
+    if (map_flags[h] & FLAG_16x16) {
+        return tile_y * 16 + 8;
+    }
+    return tile_y * 8 + 4;
+}
+
 void map_center(map_handle_t h, int16_t map_x, int16_t map_y) {
     int16_t last_scanline = map_last_scanline[h];
     if (last_scanline == 0) {

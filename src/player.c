@@ -285,3 +285,7 @@ void player_get_inspect(int16_t* map_x, int16_t* map_y) {
     *map_y = player_map_y + inspect_offset_y[player_facing];
 }
 
+int16_t player_get_map_x() { return player_map_x; }
+
+int16_t player_get_map_y() { return player_map_y; }
+

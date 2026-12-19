@@ -1,0 +1,6 @@
+image(${CMAKE_PROJECT_NAME} tiles ${CMAKE_CURRENT_SOURCE_DIR}/tiles.pxo 4)
+image(${CMAKE_PROJECT_NAME} font ${CMAKE_CURRENT_SOURCE_DIR}/font.pxo 1 --no-palette)
+image(${CMAKE_PROJECT_NAME} player ${CMAKE_CURRENT_SOURCE_DIR}/player.pxo 4)
+image(${CMAKE_PROJECT_NAME} player_attack ${CMAKE_CURRENT_SOURCE_DIR}/player_attack.pxo 4)
+image(${CMAKE_PROJECT_NAME} sword ${CMAKE_CURRENT_SOURCE_DIR}/sword.pxo 4)
+image(${CMAKE_PROJECT_NAME} skeleton ${CMAKE_CURRENT_SOURCE_DIR}/skeleton.pxo 4)

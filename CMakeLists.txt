@@ -24,15 +24,15 @@ enable_language(C ASM)
 
 function(image target name in_file bpp)
     get_filename_component(src_file "${in_file}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-    set(out_file "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/${target}.rp6502/${name}.rp6502")
+    set(out_file "${CMAKE_BINARY_DIR}/CMakeFiles/${target}.rp6502/${name}.rp6502")
     get_filename_component(out_dir "${out_file}" DIRECTORY)
 
     add_custom_command(
         OUTPUT "${out_file}"
-        DEPENDS "${src_file}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/pxo_to_data.py"
+        DEPENDS "${src_file}" "${CMAKE_SOURCE_DIR}/tools/pxo_to_data.py"
         COMMAND ${CMAKE_COMMAND} -E make_directory "${out_dir}"
         COMMAND "${PYTHON3}"
-                "${CMAKE_CURRENT_SOURCE_DIR}/tools/pxo_to_data.py"
+                "${CMAKE_SOURCE_DIR}/tools/pxo_to_data.py"
                 "${src_file}"
                 "${out_file}"
                 "${name}"
@@ -107,9 +107,12 @@ add_executable(${CMAKE_PROJECT_NAME}
     src/keyboard.c
     src/main.c
     src/map.c
+    src/mobs.c
+    src/mob-dispatch.c
     src/palette.c
     src/player.c
     src/ria.c
+    src/skeleton.c
     src/sprites.c
     src/tile.c
     src/util.c
@@ -126,11 +129,8 @@ target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE -Wall -Werror -fnonreentran
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
     LINK_FLAGS "-Wl,-Map,${CMAKE_PROJECT_NAME}.map -Wl,--save-temps"
 )
-image(${CMAKE_PROJECT_NAME} tiles ${CMAKE_CURRENT_SOURCE_DIR}/images/tiles.pxo 4)
-image(${CMAKE_PROJECT_NAME} font ${CMAKE_CURRENT_SOURCE_DIR}/images/font.pxo 1 --no-palette)
-image(${CMAKE_PROJECT_NAME} player ${CMAKE_CURRENT_SOURCE_DIR}/images/player.pxo 4)
-image(${CMAKE_PROJECT_NAME} player_attack ${CMAKE_CURRENT_SOURCE_DIR}/images/player_attack.pxo 4)
-image(${CMAKE_PROJECT_NAME} sword ${CMAKE_CURRENT_SOURCE_DIR}/images/sword.pxo 4)
+
+add_subdirectory(images)
 
 mapdata(${CMAKE_PROJECT_NAME} level_1
     ${CMAKE_CURRENT_SOURCE_DIR}/images/level_1.pxo

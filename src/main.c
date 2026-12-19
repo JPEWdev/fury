@@ -14,6 +14,7 @@
 #include "image-loader.h"
 #include "keyboard.h"
 #include "map.h"
+#include "mobs.h"
 #include "player.h"
 #include "ria.h"
 #include "sprites.h"
@@ -156,6 +157,7 @@ int main(void) {
     init_tiles();
     init_font();
     gamepad_init();
+    mobs_init();
 
     // Enable keyboard
     xreg_ria_keyboard(XRAM_ADDR(keyboard));
@@ -204,21 +206,23 @@ int main(void) {
     uint16_t heap_total;
     uint16_t heap_free;
     uint16_t heap_unused_blocks;
-    char heap_usage_buf[18];
+    char heap_usage_buf[24];
     xram_heap_usage(&heap_total, &heap_free, &heap_unused_blocks);
-    snprintf(heap_usage_buf, sizeof(heap_usage_buf), "%u/%u/%u", heap_free,
-             heap_total, heap_unused_blocks);
+    snprintf(heap_usage_buf, sizeof(heap_usage_buf), "Free: %u/%u/%u",
+             heap_free, heap_total, heap_unused_blocks);
     heap_usage_buf[sizeof(heap_usage_buf) - 1] = '\0';
 
     char_write(char_debug, 0, heap_usage_buf, FONT_COLOR_WHITE,
                FONT_COLOR_TRANSPARENT);
 
     bool inspect = false;
+    mob_type_create(MOB_SKELETON, map, 2, 2);
 
     while (true) {
         update_sprites();
         map_update();
         gamepad_update();
+        mobs_update(map);
         player_update(map);
         for (uint8_t i = 0; i < PLAYER_MAX_HEALTH / 2; i++) {
             if (player_get_health() >= (i + 1) * 2) {

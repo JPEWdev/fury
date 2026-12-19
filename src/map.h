@@ -36,6 +36,11 @@ int16_t map_x_to_screen_x(map_handle_t h, int16_t map_x);
 int16_t map_y_to_screen_y(map_handle_t h, int16_t map_y);
 uint8_t map_x_to_tile_x(map_handle_t h, int16_t map_x);
 uint8_t map_y_to_tile_y(map_handle_t h, int16_t map_y);
+uint8_t map_tile_dim(map_handle_t h);
+int16_t map_tile_x_to_x(map_handle_t h, uint8_t tile_x);
+int16_t map_tile_y_to_y(map_handle_t h, uint8_t tile_y);
+int16_t map_tile_x_center(map_handle_t h, uint8_t tile_x);
+int16_t map_tile_y_center(map_handle_t h, uint8_t tile_y);
 void map_center(map_handle_t map, int16_t map_x, int16_t map_y);
 void map_read_text(map_handle_t h, uint8_t idx, char* buf, size_t len);
 bool map_get_tile_text(map_handle_t h, uint8_t tile_x, uint8_t tile_y,

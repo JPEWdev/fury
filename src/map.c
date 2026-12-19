@@ -260,7 +260,7 @@ void map_load(map_handle_t h, char const* filename) {
     for (uint16_t sz = 0; sz < hdr.mobs.size; sz += sizeof(struct mob)) {
         struct mob mob;
         read(fd, &mob, sizeof(mob));
-        mob_type_create(mob.type, h, mob.tile_x, mob.tile_y);
+        mob_create(mob.type, h, mob.tile_x, mob.tile_y);
     }
 
 done:

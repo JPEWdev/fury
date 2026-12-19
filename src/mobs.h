@@ -5,6 +5,7 @@
 #define _MOB_H
 
 #include <inttypes.h>
+#include <stdbool.h>
 
 #include "mob-types.h"
 
@@ -19,7 +20,8 @@ typedef uint8_t map_handle_t;
 void mobs_init(void);
 void mobs_update(map_handle_t map);
 
-mob_handle_t mob_create(enum mob_type type);
+mob_handle_t mob_create(enum mob_type type, map_handle_t map, uint8_t tile_x,
+                        uint8_t tile_y);
 void mob_destroy(mob_handle_t h);
 void mob_set_sprite(mob_handle_t h, sprite_handle_t sprite, int8_t offset_x,
                     int8_t offset_y);
@@ -31,8 +33,8 @@ int16_t mob_get_map_y(mob_handle_t h);
 
 // Handlers. Do not call directly
 void mob_on_arrived(enum mob_type type, mob_handle_t h, map_handle_t map);
-mob_handle_t mob_type_create(enum mob_type type, map_handle_t map,
-                             uint8_t tile_x, uint8_t tile_y);
+bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
+                   uint8_t tile_x, uint8_t tile_y);
 void mob_on_destroy(enum mob_type type, mob_handle_t h);
 
 #endif

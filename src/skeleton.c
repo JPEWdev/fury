@@ -11,14 +11,8 @@
 
 static const char* const image_name = "ROM:skeleton";
 
-mob_handle_t mob_skeleton_create(map_handle_t map, uint8_t tile_x,
-                                 uint8_t tile_y) {
-    mob_handle_t h = mob_create(MOB_SKELETON);
-
-    if (h == MOB_HANDLE_INV) {
-        goto fail;
-    }
-
+bool mob_skeleton_on_create(mob_handle_t h, map_handle_t map, uint8_t tile_x,
+                            uint8_t tile_y) {
     if (!mob_simple_sprite_create(h, image_name, 20)) {
         goto fail;
     }
@@ -31,11 +25,10 @@ mob_handle_t mob_skeleton_create(map_handle_t map, uint8_t tile_x,
         mob_set_speed(h, 1, 3);
     }
 
-    return h;
+    return true;
 
 fail:
-    mob_destroy(h);
-    return MOB_HANDLE_INV;
+    return false;
 }
 
 void mob_skeleton_on_arrived(mob_handle_t h, map_handle_t map) {

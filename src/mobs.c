@@ -7,9 +7,9 @@
 #include <rp6502.h>
 
 #include "map.h"
+#include "mob-types.h"
 #include "sprites.h"
 #include "util.h"
-#include "mob-types.h"
 
 #define FLAG_TRIGGER_ARRIVED _BV(1)
 
@@ -87,11 +87,16 @@ void mobs_update(map_handle_t map) {
     }
 }
 
-mob_handle_t mob_create(enum mob_type type) {
+mob_handle_t mob_create(enum mob_type type, map_handle_t map, uint8_t tile_x,
+                        uint8_t tile_y) {
     for (uint8_t i = 0; i < NUM_MOBS; i++) {
         if (mob_type[i] == MOB_UNUSED) {
             mob_type[i] = type;
             mob_flags[i] = 0;
+            if (!mob_on_create(type, i, map, tile_x, tile_y)) {
+                mob_destroy(i);
+                return MOB_HANDLE_INV;
+            }
             return i;
         }
     }

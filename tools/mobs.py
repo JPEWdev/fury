@@ -74,6 +74,8 @@ def main():
             #ifndef {handler_guard}
             #define {handler_guard}
 
+            #include <stdbool.h>
+
             #include "{args.type_header.name}"
             #include "mobs.h"
 
@@ -104,20 +106,20 @@ def main():
                 }}
             }}
 
-            mob_handle_t mob_type_create(enum mob_type type, map_handle_t map,
-                                         uint8_t tile_x, uint8_t tile_y) {{
+            bool mob_on_create(enum mob_type type, mob_handle_t h, map_handle_t map,
+                               uint8_t tile_x, uint8_t tile_y) {{
                 switch(type) {{
                     case MOB_UNUSED:
-                        return MOB_HANDLE_INV;
+                        return false;
             """))
 
         for idx, mob in enumerate(config["mobs"], start=1):
-            fn = f"mob_{mob['name']}_create"
+            fn = f"mob_{mob['name']}_on_create"
             code_f.write(f"        case MOB_{mob['name'].upper()}:\n")
-            code_f.write(f"            return {fn}(map, tile_x, tile_y);\n")
+            code_f.write(f"            return {fn}(h, map, tile_x, tile_y);\n")
 
             handler_header_f.write(
-                f"mob_handle_t {fn}(map_handle_t map, uint8_t tile_x, uint8_t tile_y);\n"
+                f"bool {fn}(mob_handle_t h, map_handle_t map, uint8_t tile_x, uint8_t tile_y);\n"
             )
 
         code_f.write(textwrap.dedent(f"""\

@@ -102,18 +102,27 @@ endfunction()
 #    set(${SOURCE_LIST} "${${SOURCE_LIST}}" PARENT_SCOPE)
 #endfunction()
 
-file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mobs)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include)
 add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-types.h
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/include/mob-types.h
            ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-dispatch.c
     DEPENDS ${CMAKE_SOURCE_DIR}/tools/mobs.py
             ${CMAKE_SOURCE_DIR}/src/mobs.json
     COMMAND "${PYTHON3}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/mobs.py"
-            --type-header ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-types.h
-            --handler-header ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-handlers.h
+            --type-header ${CMAKE_CURRENT_BINARY_DIR}/include/mob-types.h
+            --handler-header ${CMAKE_CURRENT_BINARY_DIR}/include/mob-handlers.h
             --code ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-dispatch.c
             ${CMAKE_SOURCE_DIR}/src/mobs.json
+    VERBATIM
+)
+
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/include/trigconst.h
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/trigconst.py
+    COMMAND "${PYTHON3}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/trigconst.py"
+            "${CMAKE_CURRENT_BINARY_DIR}/include/trigconst.h"
     VERBATIM
 )
 
@@ -142,6 +151,9 @@ add_executable(${CMAKE_PROJECT_NAME}
     src/util.c
     src/xram.c
     ${CMAKE_CURRENT_BINARY_DIR}/mobs/mob-dispatch.c
+    ${CMAKE_CURRENT_BINARY_DIR}/include/mob-types.h
+    ${CMAKE_CURRENT_BINARY_DIR}/include/mob-handlers.h
+    ${CMAKE_CURRENT_BINARY_DIR}/include/trigconst.h
 )
 if (DEBUG_MODE)
     target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE DEBUG=1)
@@ -155,7 +167,7 @@ set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
     LINK_FLAGS "-Wl,-Map,${CMAKE_PROJECT_NAME}.map -Wl,--save-temps"
 )
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_BINARY_DIR}/mobs
+    ${CMAKE_CURRENT_BINARY_DIR}/include
     src
 )
 
@@ -164,6 +176,7 @@ image(${CMAKE_PROJECT_NAME} font ${CMAKE_CURRENT_SOURCE_DIR}/images/font.pxo 1 -
 image(${CMAKE_PROJECT_NAME} player ${CMAKE_CURRENT_SOURCE_DIR}/images/player.pxo 4)
 image(${CMAKE_PROJECT_NAME} player_attack ${CMAKE_CURRENT_SOURCE_DIR}/images/player_attack.pxo 4)
 image(${CMAKE_PROJECT_NAME} sword ${CMAKE_CURRENT_SOURCE_DIR}/images/sword.pxo 4)
+image(${CMAKE_PROJECT_NAME} flail ${CMAKE_CURRENT_SOURCE_DIR}/images/flail.pxo 4)
 image(${CMAKE_PROJECT_NAME} skeleton ${CMAKE_CURRENT_SOURCE_DIR}/images/skeleton.pxo 4)
 image(${CMAKE_PROJECT_NAME} coin ${CMAKE_CURRENT_SOURCE_DIR}/images/coin.pxo 4)
 image(${CMAKE_PROJECT_NAME} heart ${CMAKE_CURRENT_SOURCE_DIR}/images/heart.pxo 4)

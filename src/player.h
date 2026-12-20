@@ -12,6 +12,12 @@
 
 typedef uint8_t map_handle_t;
 
+enum weapon : uint8_t {
+    WEAPON_SWORD,
+    WEAPON_FLAIL,
+};
+
+
 void player_init(void);
 void player_update(map_handle_t map);
 void player_set_pos(int16_t map_x, int16_t map_y);

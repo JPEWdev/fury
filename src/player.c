@@ -9,6 +9,7 @@
 #include "map.h"
 #include "ria.h"
 #include "sprites.h"
+#include "trigconst.h"
 #include "usb_hid_keys.h"
 #include "util.h"
 
@@ -22,11 +23,14 @@
 #define PLAYER_DAMAGE_PUSH_FRAMES (30)
 
 #define FLAG_STOP_ATTACK _BV(0)
+#define FLAG_WEAPON_SWITCH _BV(1)
 
 static image_handle_t player_image[DIRECTION_COUNT];
 static image_handle_t player_attack_image[DIRECTION_COUNT];
 static image_handle_t player_sword_image[DIRECTION_COUNT];
+static image_handle_t player_flail_image;
 static enum direction player_facing = SOUTH;
+static enum weapon player_weapon = WEAPON_SWORD;
 static sprite_handle_t player_sprite;
 static sprite_handle_t weapon_sprite;
 static int16_t player_map_x = 0;
@@ -46,6 +50,8 @@ static struct bb16 weapon_map_bb;
 static uint8_t player_damage_counter = 0;
 static enum direction player_push_dir;
 static uint8_t player_push_counter = 0;
+static uint8_t player_flail_angle = 0;
+static uint8_t player_flail_dist = 0;
 
 static const int8_t sword_offset_x[DIRECTION_COUNT] = {
     [NORTH] = 0,
@@ -92,6 +98,13 @@ static const struct bb8 sword_bb[DIRECTION_COUNT] = {
         },
 };
 
+static const struct bb8 flail_bb = {
+    .north = 5,
+    .west = 4,
+    .south = 11,
+    .east = 10,
+};
+
 static const int8_t inspect_offset_x[DIRECTION_COUNT] = {
     [NORTH] = PLAYER_SPRITE_DIM / 2,
     [SOUTH] = PLAYER_SPRITE_DIM / 2,
@@ -120,6 +133,49 @@ static const struct bb8 player_collision_bb = {
     .east = PLAYER_SPRITE_DIM - 4,   // 3 pixels from the right of sprite
 };
 
+#define FLAIL_R (35)
+
+// A half sine wave describing the position of the flail relative to the
+// player. The other half is derived by wrapping and subtracting values, and
+// the cosine is derived by adding an offset of half the length
+static const int8_t flail_table[] = {
+    SIN_0 * FLAIL_R,   SIN_5 * FLAIL_R,   SIN_10 * FLAIL_R,  SIN_15 * FLAIL_R,
+    SIN_20 * FLAIL_R,  SIN_25 * FLAIL_R,  SIN_30 * FLAIL_R,  SIN_35 * FLAIL_R,
+    SIN_40 * FLAIL_R,  SIN_45 * FLAIL_R,  SIN_50 * FLAIL_R,  SIN_55 * FLAIL_R,
+    SIN_60 * FLAIL_R,  SIN_65 * FLAIL_R,  SIN_70 * FLAIL_R,  SIN_75 * FLAIL_R,
+    SIN_80 * FLAIL_R,  SIN_85 * FLAIL_R,  SIN_90 * FLAIL_R,  SIN_95 * FLAIL_R,
+    SIN_100 * FLAIL_R, SIN_105 * FLAIL_R, SIN_110 * FLAIL_R, SIN_115 * FLAIL_R,
+    SIN_120 * FLAIL_R, SIN_125 * FLAIL_R, SIN_130 * FLAIL_R, SIN_135 * FLAIL_R,
+    SIN_140 * FLAIL_R, SIN_145 * FLAIL_R, SIN_150 * FLAIL_R, SIN_155 * FLAIL_R,
+    SIN_160 * FLAIL_R, SIN_165 * FLAIL_R, SIN_170 * FLAIL_R, SIN_175 * FLAIL_R,
+};
+
+#define FLAIL_0 (0)
+#define FLAIL_90 (ARRAY_SIZE(flail_table) / 2)
+#define FLAIL_180 ARRAY_SIZE(flail_table)
+#define FLAIL_270 ((ARRAY_SIZE(flail_table) * 3) / 2)
+#define FLAIL_360 (ARRAY_SIZE(flail_table) * 2)
+
+static int8_t flail_sin(uint8_t angle) {
+    if (angle < FLAIL_180) {
+        return -flail_table[angle];
+    }
+
+    return flail_table[angle - FLAIL_180];
+}
+
+static int8_t flail_cos(uint8_t angle) {
+    if (angle < FLAIL_90) {
+        return -flail_table[angle + FLAIL_90];
+    }
+
+    if (angle < FLAIL_270) {
+        return flail_table[angle - FLAIL_90];
+    }
+
+    return -flail_table[angle - FLAIL_270];
+}
+
 #define load_player_images(var, name)                                     \
     do {                                                                  \
         var[NORTH] = image_load("ROM:" name ":North", IMAGE_MODE_SPRITE); \
@@ -132,6 +188,7 @@ void player_init(void) {
     load_player_images(player_image, "player");
     load_player_images(player_attack_image, "player_attack");
     load_player_images(player_sword_image, "sword");
+    player_flail_image = image_load("ROM:flail", IMAGE_MODE_SPRITE);
 
     player_sprite = sprite_create(PLAYER_SPRITE_PLANE);
     sprite_set_image(player_sprite, player_image[player_facing], true);
@@ -149,6 +206,10 @@ void player_update(map_handle_t map) {
     uint8_t btn_input = gamepad_get_btn0(0);
     if (key_is_pressed(HID_KEY_SPACEBAR)) {
         btn_input |= RIA_GAMEPAD_BTN0_A;
+    }
+
+    if (key_is_pressed(HID_KEY_J)) {
+        btn_input |= RIA_GAMEPAD_BTN0_B;
     }
 
     // Conveniently, the left stick and dpad have the same bit mapping so
@@ -176,6 +237,24 @@ void player_update(map_handle_t map) {
         player_health = min(player_health, player_full_health);
         player_heal_remaining--;
     }
+
+    if (btn_input & RIA_GAMEPAD_BTN0_B) {
+        if ((player_flags & FLAG_WEAPON_SWITCH) == 0) {
+            player_flags |= FLAG_WEAPON_SWITCH | FLAG_STOP_ATTACK;
+
+            switch (player_weapon) {
+                case WEAPON_SWORD:
+                    player_weapon = WEAPON_FLAIL;
+                    break;
+                case WEAPON_FLAIL:
+                    player_weapon = WEAPON_SWORD;
+                    break;
+            }
+        }
+    } else {
+        player_flags &= ~FLAG_WEAPON_SWITCH;
+    }
+
     bool attacking = false;
     if (btn_input & RIA_GAMEPAD_BTN0_A) {
         if (!(player_flags & FLAG_STOP_ATTACK)) {
@@ -321,26 +400,25 @@ void player_update(map_handle_t map) {
             sprite_set_image(player_sprite, player_image[player_facing], false);
         }
 
-        sprite_set_image(weapon_sprite, player_sword_image[player_facing],
-                         true);
+        switch (player_weapon) {
+            case WEAPON_SWORD:
+                sprite_set_image(weapon_sprite,
+                                 player_sword_image[player_facing], true);
+                break;
+
+            case WEAPON_FLAIL:
+                sprite_set_image(weapon_sprite, player_flail_image, true);
+                break;
+        }
     }
 
-    int16_t weapon_map_x = player_map_x + sword_offset_x[player_facing];
-    int16_t weapon_map_y = player_map_y + sword_offset_y[player_facing];
+    bool const hide_sprites = (player_damage_counter & 3) == 1;
 
-    if ((player_damage_counter & 3) == 1) {
+    if (hide_sprites) {
         sprite_hide(player_sprite);
-        sprite_hide(weapon_sprite);
     } else {
         sprite_set_position(player_sprite, map_x_to_screen_x(map, player_map_x),
                             map_y_to_screen_y(map, player_map_y));
-        if (attacking) {
-            sprite_set_position(weapon_sprite,
-                                map_x_to_screen_x(map, weapon_map_x),
-                                map_y_to_screen_y(map, weapon_map_y));
-        } else {
-            sprite_hide(weapon_sprite);
-        }
     }
 
     if (player_damage_counter) {
@@ -352,8 +430,73 @@ void player_update(map_handle_t map) {
 
     player_map_bb =
         bb_add_offset(&player_collision_bb, player_map_x, player_map_y);
-    weapon_map_bb =
-        bb_add_offset(&sword_bb[player_facing], weapon_map_x, weapon_map_y);
+
+    if (attacking) {
+        int16_t weapon_map_x;
+        int16_t weapon_map_y;
+
+        switch (player_weapon) {
+            case WEAPON_SWORD:
+                weapon_map_x = player_map_x + sword_offset_x[player_facing];
+                weapon_map_y = player_map_y + sword_offset_y[player_facing];
+                weapon_map_bb = bb_add_offset(&sword_bb[player_facing],
+                                              weapon_map_x, weapon_map_y);
+                break;
+            case WEAPON_FLAIL:
+                if (player_flail_dist < FLAIL_R) {
+                    switch (player_facing) {
+                        case NORTH:
+                            weapon_map_x = player_map_x;
+                            weapon_map_y = player_map_y - player_flail_dist;
+                            player_flail_angle = FLAIL_0;
+                            break;
+
+                        case SOUTH:
+                            weapon_map_x = player_map_x;
+                            weapon_map_y = player_map_y + player_flail_dist;
+                            player_flail_angle = FLAIL_180;
+                            break;
+
+                        case EAST:
+                            weapon_map_x = player_map_x + player_flail_dist;
+                            weapon_map_y = player_map_y;
+                            player_flail_angle = FLAIL_270;
+                            break;
+
+                        case WEST:
+                            weapon_map_x = player_map_x - player_flail_dist;
+                            weapon_map_y = player_map_y;
+                            player_flail_angle = FLAIL_90;
+                            break;
+                    }
+
+                    player_flail_dist += 2;
+                } else {
+                    player_flail_angle += 1;
+                    if (player_flail_angle >= FLAIL_360) {
+                        player_flail_angle -= FLAIL_360;
+                    }
+                    weapon_map_x = player_map_x + flail_sin(player_flail_angle);
+                    weapon_map_y = player_map_y + flail_cos(player_flail_angle);
+                }
+
+                weapon_map_bb =
+                    bb_add_offset(&flail_bb, weapon_map_x, weapon_map_y);
+
+                break;
+        }
+
+        if (hide_sprites) {
+            sprite_hide(weapon_sprite);
+        } else {
+            sprite_set_position(weapon_sprite,
+                                map_x_to_screen_x(map, weapon_map_x),
+                                map_y_to_screen_y(map, weapon_map_y));
+        }
+    } else {
+        player_flail_dist = 0;
+        sprite_hide(weapon_sprite);
+    }
 
     map_center(map, player_map_x + PLAYER_SPRITE_DIM / 2,
                player_map_y + PLAYER_SPRITE_DIM / 2);

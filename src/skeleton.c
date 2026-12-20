@@ -158,7 +158,9 @@ void mob_skeleton_on_player_collision(mob_handle_t h) {
 }
 
 void mob_skeleton_on_weapon_collision(mob_handle_t h) {
-    mob_simple_health_damage(h, 1);
-    mob_push(h, player_get_facing(), 30, 2);
+    mob_simple_health_damage(h, player_get_weapon_damage());
+    mob_push(h,
+             player_weapon_push_direction(mob_get_map_x(h), mob_get_map_y(h)),
+             30, 2);
     player_stop_attack();
 }

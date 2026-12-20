@@ -17,7 +17,6 @@ enum weapon : uint8_t {
     WEAPON_FLAIL,
 };
 
-
 void player_init(void);
 void player_update(map_handle_t map);
 void player_set_pos(int16_t map_x, int16_t map_y);
@@ -38,5 +37,7 @@ struct bb16 const* player_get_map_bb(void);
 bool player_weapon_collision(struct bb16 const* map_bb);
 void player_stop_attack(void);
 enum direction player_get_facing(void);
+uint8_t player_get_weapon_damage(void);
+enum direction player_weapon_push_direction(int16_t map_x, int16_t map_y);
 
 #endif

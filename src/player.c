@@ -570,3 +570,23 @@ void player_stop_attack(void) { player_flags |= FLAG_STOP_ATTACK; }
 
 enum direction player_get_facing(void) { return player_facing; }
 
+uint8_t player_get_weapon_damage(void) {
+    switch (player_weapon) {
+        case WEAPON_SWORD:
+            return 1;
+
+        case WEAPON_FLAIL:
+            return 1;
+    }
+}
+
+enum direction player_weapon_push_direction(int16_t map_x, int16_t map_y) {
+    switch (player_weapon) {
+        case WEAPON_SWORD:
+            return player_facing;
+
+        case WEAPON_FLAIL:
+            return dir_from(player_map_x, player_map_y, map_x, map_y);
+    }
+}
+

@@ -25,6 +25,9 @@
 #define FLAG_STOP_ATTACK _BV(0)
 #define FLAG_WEAPON_SWITCH _BV(1)
 
+#define FLAIL_MAX_SPEED (3)
+#define FLAIL_SPEED_TIMER (FLAIL_360 * 2)
+
 static image_handle_t player_image[DIRECTION_COUNT];
 static image_handle_t player_attack_image[DIRECTION_COUNT];
 static image_handle_t player_sword_image[DIRECTION_COUNT];
@@ -52,6 +55,8 @@ static enum direction player_push_dir;
 static uint8_t player_push_counter = 0;
 static uint8_t player_flail_angle = 0;
 static uint8_t player_flail_dist = 0;
+static uint8_t player_flail_speed = 1;
+static uint8_t player_flail_timer = 0;
 
 static const int8_t sword_offset_x[DIRECTION_COUNT] = {
     [NORTH] = 0,
@@ -471,8 +476,18 @@ void player_update(map_handle_t map) {
                     }
 
                     player_flail_dist += 2;
+                    player_flail_speed = 1;
+                    player_flail_timer = FLAIL_SPEED_TIMER;
                 } else {
-                    player_flail_angle += 1;
+                    if (player_flail_speed < FLAIL_MAX_SPEED) {
+                        player_flail_timer--;
+                        if (player_flail_timer == 0) {
+                            player_flail_timer = FLAIL_SPEED_TIMER;
+                            player_flail_speed++;
+                        }
+                    }
+
+                    player_flail_angle += player_flail_speed;
                     if (player_flail_angle >= FLAIL_360) {
                         player_flail_angle -= FLAIL_360;
                     }
@@ -576,7 +591,7 @@ uint8_t player_get_weapon_damage(void) {
             return 1;
 
         case WEAPON_FLAIL:
-            return 1;
+            return player_flail_speed;
     }
 }
 

@@ -83,7 +83,7 @@ static void init_font_palette(void) {
 
 static uint8_t wait_for_vsync(void) {
     static uint8_t last_vsync = 0;
-    static int32_t elapsed = 0;
+    static int32_t total_elapsed = 0;
 
     if (last_vsync != RIA.vsync) {
         WARN("Missed vsync: %d, %d", last_vsync, RIA.vsync);
@@ -101,12 +101,13 @@ static uint8_t wait_for_vsync(void) {
         }
     }
 
-    elapsed += ria_attr_get(RIA_ATTR_CLK_RUN_MS) - start_ms;
+    int32_t elapsed = ria_attr_get(RIA_ATTR_CLK_RUN_MS) - start_ms;
     min_frame_idle = min(elapsed, min_frame_idle);
+    total_elapsed += elapsed;
     if ((last_vsync & 0x3F) == 0) {
-        average_frame_idle = elapsed / 64;
+        average_frame_idle = total_elapsed / 64;
         // INFO("Average unused frame milliseconds: %u", average_frame_idle);
-        elapsed = 0;
+        total_elapsed = 0;
     }
     return last_vsync;
 }
@@ -268,7 +269,7 @@ int main(void) {
         uint8_t last_vsync = wait_for_vsync();
         if ((last_vsync & 0x3F) == 0) {
             char buf[8];
-            snprintf(buf, sizeof(buf), "%u/%u", average_frame_idle,
+            snprintf(buf, sizeof(buf), "%u/%u    ", average_frame_idle,
                      min_frame_idle);
             char_write(char_debug,
                        char_get_width_chars(char_debug) - (sizeof(buf) - 1),

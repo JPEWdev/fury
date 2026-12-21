@@ -83,64 +83,67 @@ void mob_skeleton_on_arrived(mob_handle_t h) {
     if (!dir_mask) {
         return;
     }
-
     uint8_t target_tile_x = tile_x;
     uint8_t target_tile_y = tile_y;
-    while (target_tile_x == tile_x && target_tile_y == tile_y) {
-        uint8_t r = rand();
-        switch (r & 0x7) {
-            case NORTH:
-                if (dir_mask & MOVE_NORTH) {
-                    if (tile_y > 0) {
-                        target_tile_y = tile_y - 1;
-                    }
-                }
-                break;
 
-            case SOUTH:
-                if (dir_mask & MOVE_SOUTH) {
-                    if (tile_y < map_get_height_tile(map) - 1) {
-                        target_tile_y = tile_y + 1;
-                    }
-                }
-                break;
-
-            case EAST:
-                if (dir_mask & MOVE_EAST) {
-                    if (tile_x < map_get_width_tile(map) - 1) {
-                        target_tile_x = tile_x + 1;
-                    }
-                }
-                break;
-
-            case WEST:
-                if (dir_mask & MOVE_WEST) {
-                    if (tile_x > 0) {
-                        target_tile_x = tile_x - 1;
-                    }
-                }
-                break;
-
-            default: {
-                if (tile_x < player_tile_x && (dir_mask & MOVE_EAST)) {
-                    target_tile_x = tile_x + 1;
-                    break;
-                }
-
-                if (tile_x > player_tile_x && (dir_mask & MOVE_WEST)) {
-                    target_tile_x = tile_x - 1;
-                    break;
-                }
-
-                if (tile_y < player_tile_y && (dir_mask & MOVE_SOUTH)) {
-                    target_tile_y = tile_y + 1;
-                    break;
-                }
-
-                if (tile_y > player_tile_y && (dir_mask & MOVE_NORTH)) {
+    uint8_t r = rand();
+    switch (r & 0x7) {
+        case NORTH:
+            if (dir_mask & MOVE_NORTH) {
+                if (tile_y > 0) {
                     target_tile_y = tile_y - 1;
                     break;
                 }
+            }
+            goto move_toward_player;
+
+        case SOUTH:
+            if (dir_mask & MOVE_SOUTH) {
+                if (tile_y < map_get_height_tile(map) - 1) {
+                    target_tile_y = tile_y + 1;
+                    break;
+                }
+            }
+            goto move_toward_player;
+
+        case EAST:
+            if (dir_mask & MOVE_EAST) {
+                if (tile_x < map_get_width_tile(map) - 1) {
+                    target_tile_x = tile_x + 1;
+                    break;
+                }
+            }
+            goto move_toward_player;
+
+        case WEST:
+            if (dir_mask & MOVE_WEST) {
+                if (tile_x > 0) {
+                    target_tile_x = tile_x - 1;
+                    break;
+                }
+            }
+            goto move_toward_player;
+
+        default: {
+move_toward_player:
+            if (tile_x < player_tile_x && (dir_mask & MOVE_EAST)) {
+                target_tile_x = tile_x + 1;
+                break;
+            }
+
+            if (tile_x > player_tile_x && (dir_mask & MOVE_WEST)) {
+                target_tile_x = tile_x - 1;
+                break;
+            }
+
+            if (tile_y < player_tile_y && (dir_mask & MOVE_SOUTH)) {
+                target_tile_y = tile_y + 1;
+                break;
+            }
+
+            if (tile_y > player_tile_y && (dir_mask & MOVE_NORTH)) {
+                target_tile_y = tile_y - 1;
+                break;
             }
         }
     }

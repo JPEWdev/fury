@@ -25,6 +25,10 @@
 #define _BV(bit) (1 << (bit))
 #define _BMASK(bits) ((1 << bits) - 1)
 
+#define U16_HEX_STR_SIZE (4)
+#define U16_STR_SIZE (5)
+#define I16_STR_SIZE (6)
+
 #define disable_interrupts() asm volatile("sei")
 #define enable_interrupts() asm volatile("cli")
 #define breakpoint() \
@@ -74,8 +78,9 @@ struct bb16 bb_add_offset(struct bb8 const* bb, int16_t x, int16_t y);
 struct bb16 bb16_add_offset(struct bb16 const* bb, int16_t x, int16_t y);
 bool bb16_intersect(struct bb16 const* a, struct bb16 const* b);
 
-void int_to_string(int16_t i, char str[7]);
-uint8_t u16_to_string(uint16_t i, char str[5]);
+char* uint_to_string(uint16_t i, char str[U16_STR_SIZE + 1]);
+char* int_to_string(int16_t i, char str[I16_STR_SIZE + 1]);
+char* u16_to_string(uint16_t i, char str[U16_HEX_STR_SIZE + 1]);
 
 uint8_t fast_strlen(char* s);
 void pad_string(char* str, uint8_t size, uint8_t offset);

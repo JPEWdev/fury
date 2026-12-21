@@ -67,17 +67,11 @@ bool bb16_intersect(struct bb16 const* a, struct bb16 const* b) {
            (a->west <= b->east) && (b->west <= a->east);
 }
 
-void int_to_string(int16_t i, char str[7]) {
+char* uint_to_string(uint16_t i, char str[U16_STR_SIZE + 1]) {
     if (i == 0) {
         str[0] = '0';
         str[1] = '\0';
-        return;
-    }
-
-    bool negative = false;
-    if (i < 0) {
-        i = -i;
-        negative = true;
+        return &str[1];
     }
 
     char* c = str;
@@ -87,12 +81,8 @@ void int_to_string(int16_t i, char str[7]) {
         c++;
     }
 
-    if (negative) {
-        *c = '-';
-        c++;
-    }
-
     *c = '\0';
+    char* ret = c;
 
     // Reverse string
     char* s = str;
@@ -102,6 +92,23 @@ void int_to_string(int16_t i, char str[7]) {
         *s ^= *c;
         *c ^= *s;
     }
+
+    return ret;
+}
+
+char* int_to_string(int16_t i, char str[I16_STR_SIZE + 1]) {
+    if (i == 0) {
+        str[0] = '0';
+        str[1] = '\0';
+        return &str[1];
+    }
+
+    if (i < 0) {
+        i = -i;
+        str[0] = '-';
+        return uint_to_string(i, &str[1]);
+    }
+    return uint_to_string(i, str);
 }
 
 static char get_hex_char(uint8_t n) {
@@ -126,7 +133,7 @@ static char get_hex_char(uint8_t n) {
 
 // Converts a uint16_t to a hexadecimal string. The uint16_t can be either
 // binary, or BCD
-uint8_t u16_to_string(uint16_t v, char str[5]) {
+char* u16_to_string(uint16_t v, char str[U16_HEX_STR_SIZE + 1]) {
     uint8_t num_chars = 1;
     if (v & 0xF000) {
         num_chars = 4;
@@ -140,7 +147,7 @@ uint8_t u16_to_string(uint16_t v, char str[5]) {
         str[num_chars - i] = get_hex_char(v & 0xF);
         v = v >> 4;
     }
-    return num_chars;
+    return &str[num_chars];
 }
 
 uint8_t fast_strlen(char* s) {
